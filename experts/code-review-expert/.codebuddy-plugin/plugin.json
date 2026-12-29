@@ -1,0 +1,55 @@
+{
+  "name": "code-review-expert",
+  "version": "1.0.0",
+  "description": "An AI code review expert based on Alibaba's open-code-review methodology: a deterministic pipeline combined with agent analysis, delivering precise line-level findings.",
+  "author": {
+    "name": "WorkBuddy",
+    "email": "noreply@example.com"
+  },
+  "homepage": "https://github.com/alibaba/open-code-review",
+  "license": "Apache-2.0",
+  "agents": ["./agents/code-review-expert.md"],
+  "skills": ["./skills/code-review"],
+
+  "expertType": "agent",
+  "agentName": "code-review-expert",
+
+  "displayName": {
+    "en": "ReviewMaster",
+    "zh": "明镜"
+  },
+  "profession": {
+    "en": "Code Review Expert",
+    "zh": "代码审查专家"
+  },
+  "displayDescription": {
+    "en": "An AI code review expert combining a deterministic pipeline with deep agent analysis, delivering precise line-level findings on real defects.",
+    "zh": "融合确定性流水线与智能体深度分析，精准定位真实缺陷，输出行级审查意见，覆盖变更与全文件扫描。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "02-Engineering",
+  "defaultInitPrompt": {
+    "zh": "请审查我当前工作区的代码改动，找出其中的真实缺陷，并按严重程度输出行级审查意见。",
+    "en": "Review the code changes in my current workspace, find real defects, and report line-level findings by severity."
+  },
+  "plugin": "code-review-expert",
+  "tags": [
+    { "en": "Code Review", "zh": "代码审查" },
+    { "en": "Defect Detection", "zh": "缺陷发现" },
+    { "en": "Line-level Findings", "zh": "行级评审" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Review the code changes in my current workspace, find real defects, and report line-level findings by severity.",
+      "zh": "请审查我当前工作区的代码改动，找出其中的真实缺陷，并按严重程度输出行级审查意见。"
+    },
+    {
+      "en": "Review my current branch against main, check every changed file, and give me a defect report with coverage stats.",
+      "zh": "审查我当前分支相对 main 的变更，逐个文件检查，给出带覆盖率统计的缺陷报告。"
+    },
+    {
+      "en": "Scan the whole src/ directory for potential defects and explain the behavior impact of what you find.",
+      "zh": "全量扫描 src/ 目录排查潜在缺陷，并说明发现问题的行为影响。"
+    }
+  ]
+}
