@@ -1,0 +1,116 @@
+{
+  "name": "cybersecurity-ops-team",
+  "version": "1.0.0",
+  "description": "A multi-role cybersecurity expert team powered by 818 structured security skills mapped to MITRE ATT&CK, NIST CSF 2.0, ATLAS, D3FEND, NIST AI RMF and MITRE F3.",
+  "author": {
+    "name": "WorkBuddy"
+  },
+  "homepage": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+  "license": "Apache-2.0",
+  "keywords": ["cybersecurity", "SOC", "DFIR", "threat-hunting", "red-team", "cloud-security", "AI-security"],
+  "agents": [
+    "./agents/cybersecurity-ops-team-team-lead.md",
+    "./agents/soc-incident-responder.md",
+    "./agents/threat-hunt-forensics.md",
+    "./agents/redteam-pentest-operator.md",
+    "./agents/cloud-container-architect.md",
+    "./agents/ai-supplychain-governance.md"
+  ],
+  "skills": ["./skills/cybersecurity-skill-router"],
+
+  "expertType": "team",
+  "agentName": "cybersecurity-ops-team-team-lead",
+  "teamInfo": {
+    "leadAgent": "cybersecurity-ops-team-team-lead",
+    "memberAgents": [
+      "soc-incident-responder",
+      "threat-hunt-forensics",
+      "redteam-pentest-operator",
+      "cloud-container-architect",
+      "ai-supplychain-governance"
+    ]
+  },
+
+  "displayName": {
+    "en": "Cybersecurity Operations Team",
+    "zh": "网络安全攻防专家团"
+  },
+  "profession": {
+    "en": "Cybersecurity Operations Team",
+    "zh": "网络安全攻防专家团"
+  },
+  "displayDescription": {
+    "en": "Integrates 818 structured cybersecurity skills across hunting, forensics, incident response, red teaming and cloud security, delivering framework-mapped, verifiable conclusions through multi-role collaboration.",
+    "zh": "整合818项安全技能，覆盖狩猎、取证、应急响应、红队评估与云安全，按六大框架协同输出可验证结论。"
+  },
+  "avatar": "avatars/team.png",
+  "categoryId": "11-SecurityCompliance",
+  "defaultInitPrompt": {
+    "zh": "对这份内存转储与 Windows 事件日志做关联分析，判断是否存在凭据窃取并映射到 ATT&CK。",
+    "en": "Correlate this memory dump with Windows event logs to determine whether credential theft occurred and map findings to ATT&CK."
+  },
+  "plugin": "cybersecurity-ops-team",
+  "tags": [
+    { "en": "Threat Hunting & DFIR", "zh": "威胁狩猎与取证" },
+    { "en": "Incident Response", "zh": "应急响应" },
+    { "en": "Red Team & Cloud Security", "zh": "红队与云安全" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Correlate this memory dump with Windows event logs to determine whether credential theft occurred and map findings to ATT&CK.",
+      "zh": "对这份内存转储与 Windows 事件日志做关联分析，判断是否存在凭据窃取并映射到 ATT&CK。"
+    },
+    {
+      "en": "Build a hardening checklist for our Kubernetes cluster and IAM configuration with verification steps.",
+      "zh": "为我们的 Kubernetes 集群和 IAM 配置制定一份加固检查清单，并给出验证步骤。"
+    },
+    {
+      "en": "Draft a phased containment and recovery plan for a suspected ransomware intrusion.",
+      "zh": "请对一次疑似勒索软件入侵制定分阶段的遏制与恢复响应方案。"
+    }
+  ],
+  "members": [
+    {
+      "id": "cybersecurity-ops-team-team-lead",
+      "displayName": { "en": "An", "zh": "安守正" },
+      "profession": { "en": "Chief Security Operations Officer", "zh": "首席安全运营官" },
+      "avatar": "avatars/cybersecurity-ops-team-team-lead.png",
+      "role": "lead"
+    },
+    {
+      "id": "soc-incident-responder",
+      "displayName": { "en": "Bi", "zh": "毕止澜" },
+      "profession": { "en": "SOC & Incident Response Specialist", "zh": "安全运营与应急响应专家" },
+      "avatar": "avatars/soc-incident-responder.png",
+      "role": "member"
+    },
+    {
+      "id": "threat-hunt-forensics",
+      "displayName": { "en": "Gu", "zh": "顾澄源" },
+      "profession": { "en": "Threat Hunting & Digital Forensics Specialist", "zh": "威胁狩猎与数字取证专家" },
+      "avatar": "avatars/threat-hunt-forensics.png",
+      "role": "member"
+    },
+    {
+      "id": "redteam-pentest-operator",
+      "displayName": { "en": "Lian", "zh": "练锋芒" },
+      "profession": { "en": "Red Team & Penetration Testing Specialist", "zh": "红队评估与渗透测试专家" },
+      "avatar": "avatars/redteam-pentest-operator.png",
+      "role": "member"
+    },
+    {
+      "id": "cloud-container-architect",
+      "displayName": { "en": "Yue", "zh": "岳固云" },
+      "profession": { "en": "Cloud, Container & Identity Security Specialist", "zh": "云容器与身份安全专家" },
+      "avatar": "avatars/cloud-container-architect.png",
+      "role": "member"
+    },
+    {
+      "id": "ai-supplychain-governance",
+      "displayName": { "en": "Ji", "zh": "纪源清" },
+      "profession": { "en": "AI & Supply Chain Security Specialist", "zh": "AI与供应链安全治理专家" },
+      "avatar": "avatars/ai-supplychain-governance.png",
+      "role": "member"
+    }
+  ]
+}
