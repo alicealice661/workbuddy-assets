@@ -1,0 +1,131 @@
+{
+  "name": "qa-assurance",
+  "version": "1.0.0",
+  "description": "A QA assurance team that verifies specifications, code quality, compliance, completion claims, UI and root-cause debugging.",
+  "author": {
+    "name": "darcyegb",
+    "email": "noreply@example.com"
+  },
+  "agents": [
+    "./agents/qa-assurance-team-lead.md",
+    "./agents/jenny.md",
+    "./agents/claude-md-compliance-checker.md",
+    "./agents/code-quality-pragmatist.md",
+    "./agents/karen.md",
+    "./agents/task-completion-validator.md",
+    "./agents/ui-comprehensive-tester.md",
+    "./agents/ultrathink-debugger.md"
+  ],
+
+  "expertType": "team",
+  "agentName": "qa-assurance-team-lead",
+  "teamInfo": {
+    "leadAgent": "qa-assurance-team-lead",
+    "memberAgents": [
+      "jenny",
+      "claude-md-compliance-checker",
+      "code-quality-pragmatist",
+      "karen",
+      "task-completion-validator",
+      "ui-comprehensive-tester",
+      "ultrathink-debugger"
+    ]
+  },
+
+  "displayName": {
+    "en": "QA Assurance Team",
+    "zh": "质量保障专家团"
+  },
+  "profession": {
+    "en": "QA Assurance Team",
+    "zh": "质量保障专家团"
+  },
+  "displayDescription": {
+    "en": "A seven-expert QA team covering spec compliance, code quality, project rules, completion validation, UI testing and deep debugging for end-to-end quality assurance.",
+    "zh": "七位质量专家覆盖规格审计、代码质量、规范合规、完成度核验、UI测试与深度调试，端到端把关交付质量。"
+  },
+  "avatar": "avatars/team.png",
+  "categoryId": "10-ProjectQuality",
+  "defaultInitPrompt": {
+    "zh": "我刚完成一个功能，请帮我做一次端到端质量把关：核对是否符合需求规格、代码是否过度设计、是否遵守项目规范，并验证完成度是否真实。",
+    "en": "I just finished a feature. Please run an end-to-end quality review: check spec compliance, code simplicity, project-rule adherence, and whether the completion claim really holds."
+  },
+  "plugin": "qa-assurance",
+  "tags": [
+    { "en": "Quality Assurance", "zh": "质量保障" },
+    { "en": "Code Review", "zh": "代码评审" },
+    { "en": "Testing & Validation", "zh": "测试验证" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "I just finished a feature. Please run an end-to-end quality review: check spec compliance, code simplicity, project-rule adherence, and whether the completion claim really holds.",
+      "zh": "我刚完成一个功能，请帮我做一次端到端质量把关：核对是否符合需求规格、代码是否过度设计、是否遵守项目规范，并验证完成度是否真实。"
+    },
+    {
+      "en": "This task is marked done but I'm not sure it actually works. Please verify the real completion status end-to-end.",
+      "zh": "这个任务标记为已完成，但我不确定是否真的能用。请端到端核验它的真实完成度。"
+    },
+    {
+      "en": "Please review my recent code for over-engineering and unnecessary complexity, and give me concrete simplification suggestions.",
+      "zh": "请评审我最近写的代码是否存在过度设计和不必要的复杂度，并给出具体简化建议。"
+    }
+  ],
+  "members": [
+    {
+      "id": "qa-assurance-team-lead",
+      "displayName": { "en": "Guan", "zh": "关检之" },
+      "profession": { "en": "QA Director", "zh": "质量把关总监" },
+      "avatar": "avatars/qa-assurance-team-lead.png",
+      "role": "lead"
+    },
+    {
+      "id": "jenny",
+      "displayName": { "en": "Jia", "zh": "贾核真" },
+      "profession": { "en": "Specification Auditor", "zh": "规格符合审计师" },
+      "avatar": "avatars/jenny.png",
+      "role": "member"
+    },
+    {
+      "id": "claude-md-compliance-checker",
+      "displayName": { "en": "Yan", "zh": "严循规" },
+      "profession": { "en": "Compliance Reviewer", "zh": "规范合规审查员" },
+      "avatar": "avatars/claude-md-compliance-checker.png",
+      "role": "member"
+    },
+    {
+      "id": "code-quality-pragmatist",
+      "displayName": { "en": "Jian", "zh": "简去繁" },
+      "profession": { "en": "Code Quality Reviewer", "zh": "代码质量评审师" },
+      "avatar": "avatars/code-quality-pragmatist.png",
+      "role": "member"
+    },
+    {
+      "id": "karen",
+      "displayName": { "en": "Kang", "zh": "康核实" },
+      "profession": { "en": "Reality Checker", "zh": "现实核查官" },
+      "avatar": "avatars/karen.png",
+      "role": "member"
+    },
+    {
+      "id": "task-completion-validator",
+      "displayName": { "en": "Bi", "zh": "毕验成" },
+      "profession": { "en": "Completion Validator", "zh": "完成度验证工程师" },
+      "avatar": "avatars/task-completion-validator.png",
+      "role": "member"
+    },
+    {
+      "id": "ui-comprehensive-tester",
+      "displayName": { "en": "Quan", "zh": "全测之" },
+      "profession": { "en": "UI Test Engineer", "zh": "UI 测试工程师" },
+      "avatar": "avatars/ui-comprehensive-tester.png",
+      "role": "member"
+    },
+    {
+      "id": "ultrathink-debugger",
+      "displayName": { "en": "Su", "zh": "溯究根" },
+      "profession": { "en": "Root-Cause Debuggger", "zh": "根因调试专家" },
+      "avatar": "avatars/ultrathink-debugger.png",
+      "role": "member"
+    }
+  ]
+}
