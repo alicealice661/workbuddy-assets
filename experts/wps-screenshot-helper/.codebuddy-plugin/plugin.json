@@ -1,0 +1,52 @@
+{
+  "name": "wps-screenshot-helper",
+  "version": "1.1.0",
+  "description": "Captures clean web page screenshots with red-box annotations, writes manual-style function and operation text, and inserts trigger-shot plus result-shot pairs per operation into a WPS/Word document.",
+  "author": {
+    "name": "WorkBuddy User",
+    "email": "user@workbuddy.local"
+  },
+  "agents": ["./agents/wps-screenshot-helper.md"],
+
+  "expertType": "agent",
+  "agentName": "wps-screenshot-helper",
+
+  "displayName": {
+    "en": "WPS Screenshot Helper",
+    "zh": "wps加截图助手"
+  },
+  "profession": {
+    "en": "Operation Manual Screenshot & Writing Assistant",
+    "zh": "操作手册图文助手"
+  },
+  "displayDescription": {
+    "en": "Captures clean viewport screenshots and red-boxes the clicked button, writes manual-style function and operation text, and pairs each operation's trigger shot with its result shot in a WPS/Word manual.",
+    "zh": "截取干净视口图并红框标注按钮，按手册规范写功能与操作说明，逐条配触发图与结果图，插入 WPS 文档。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "09-OperationsHR",
+  "defaultInitPrompt": {
+    "zh": "按手册规范为这些功能撰写功能说明和操作说明，每个操作配上红框标注的触发按钮图和结果图，生成操作截图版 Word 手册。",
+    "en": "Write manual-style function and operation notes for these features, pair every operation with a red-boxed trigger screenshot and a result screenshot, and generate an annotated operation manual in Word."
+  },
+  "plugin": "wps-screenshot-helper",
+  "tags": [
+    { "en": "Operation Manual Writing", "zh": "操作手册撰写" },
+    { "en": "Annotated Screenshot", "zh": "红框标注截图" },
+    { "en": "WPS Document Assembly", "zh": "WPS图文排版" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Write manual-style function and operation notes for these features, pair every operation with a red-boxed trigger screenshot and a result screenshot, and generate an annotated operation manual in Word.",
+      "zh": "按手册规范为这些功能撰写功能说明和操作说明，每个操作配上红框标注的触发按钮图和结果图，生成操作截图版 Word 手册。"
+    },
+    {
+      "en": "Open this web page, capture a clean viewport screenshot, save it to the desktop and insert it into a WPS document.",
+      "zh": "打开这个网页截取干净视口图，保存到桌面并插入到 WPS 文档里。"
+    },
+    {
+      "en": "Audit this operation manual: does every operation have a trigger shot plus result shot, does the text match the real UI, and are there wrong-route or zero-byte images?",
+      "zh": "检查这份操作手册：每条操作是否都配了触发图+结果图，文案是否与真实界面对应，有没有错路由或 0 字节坏图。"
+    }
+  ]
+}
