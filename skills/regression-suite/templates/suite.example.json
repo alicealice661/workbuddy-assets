@@ -1,0 +1,79 @@
+{
+  "name": "发版冒烟",
+  "base_url": "http://<REDACTED_PRIVATE_IP>:18082",
+  "headers": { "Accept": "application/json" },
+  "auth": {
+    "type": "login",
+    "path": "/api/auth/h5Login",
+    "method": "POST",
+    "json_file": "C:/tmp/h5/creds.json",
+    "token_path": "data.token",
+    "prefix": "Bearer "
+  },
+  "cases": [
+    {
+      "id": "SMK-001",
+      "title": "登录后能拿到菜单树",
+      "module": "框架",
+      "priority": "P0",
+      "adapter": "http",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/menu/list",
+        "expect_status": "2xx",
+        "max_ms": 2000,
+        "assert": [
+          { "label": "业务码为 0", "path": "code", "kind": "equals", "value": 0 },
+          { "label": "菜单非空", "path": "data", "kind": "not_null" }
+        ]
+      }
+    },
+    {
+      "id": "SMK-002",
+      "title": "员工列表分页可用",
+      "module": "人员",
+      "priority": "P0",
+      "adapter": "http",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/staff/page",
+        "params": { "pageNo": 1, "pageSize": 10 },
+        "expect_status": 200,
+        "max_ms": 3000,
+        "assert": [
+          { "label": "返回列表数组", "path": "data.records", "kind": "exists" },
+          { "label": "总数大于 0", "path": "data.total", "kind": "not_null" }
+        ]
+      }
+    },
+    {
+      "id": "SMK-003",
+      "title": "未登录访问受保护接口应 401",
+      "module": "安全",
+      "priority": "P0",
+      "adapter": "http",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/staff/page",
+        "headers": { "Authorization": "" },
+        "expect_status": [401, 403]
+      }
+    },
+    {
+      "id": "SMK-004",
+      "title": "登录接口 pytest 冒烟",
+      "module": "框架",
+      "priority": "P0",
+      "adapter": "pytest",
+      "nodeid": "tests/test_login.py",
+      "func": "test_login_ok"
+    },
+    {
+      "id": "SMK-005",
+      "title": "食堂下单流程（需人工确认）",
+      "module": "食堂",
+      "priority": "P1",
+      "adapter": "manual"
+    }
+  ]
+}

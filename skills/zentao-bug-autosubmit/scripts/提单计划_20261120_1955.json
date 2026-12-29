@@ -1,0 +1,42 @@
+[
+  {
+    "no": "MD-01",
+    "title": "【AI】【低危】网络安全攻防——数智转型系统 /api/auth/register 仍可达 + 异常信息外泄",
+    "device": "数智转型系统",
+    "seg": {
+      "步骤": "1. 第八轮 6698（字典整类放行 + 注册路由）已 closed fixed。本次从当前 bundle 的路由表取到 /auth/register，实测：\n2. 两个结论分开看：\n3. 异常信息泄露（低危 / 可加固）：错误响应把框架内部类名 com.alibaba.fastjson2.JSONObject、方法签名直接回给客户端。价值在于给攻击者指路（确认后端为 Java + fastjson2，利于针对性构造反序列化/参数污染 payload）。建议统一异常处理器，对外只回 系统繁忙 + 错误码。\n4. 注册路由状态（🟡 需查证，不算漏洞）：6698 关闭的是\"字典整类放行 + 注册路由\"这一组合；现在注册接口仍可从外网直接触达，但是否属设计内的自助注册需要产品确认。若设计内 → 记正面结论；若不该开放 → 6698 属假关闭，需重开。列入 Day2 待确认清单。\n→ curl -s http://<REDACTED_PRIVATE_IP>:18081/api/auth/register\n→ {\"code\":500,\"msg\":\"Cannot invoke \\\"com.alibaba.fastjson2.JSONObject.getString(String)\\\" because \\\"obj\\\" is null\"}",
+      "结果": "curl -s http://<REDACTED_PRIVATE_IP>:18081/api/auth/register；{\"code\":500,\"msg\":\"Cannot invoke \\\"com.alibaba.fastjson2.JSONObject.getString(String)\\\" because \\\"obj\\\" is null\"}",
+      "期望": "建议统一异常处理器，对外只回 系统繁忙 + 错误码"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>第八轮 6698（字典整类放行 + 注册路由）已 closed fixed。本次从当前 bundle 的路由表取到 /auth/register，实测：</li><li>两个结论分开看：</li><li>异常信息泄露（低危 / 可加固）：错误响应把框架内部类名 com.alibaba.fastjson2.JSONObject、方法签名直接回给客户端。价值在于给攻击者指路（确认后端为 Java + fastjson2，利于针对性构造反序列化/参数污染 payload）。建议统一异常处理器，对外只回 系统繁忙 + 错误码。</li><li>注册路由状态（🟡 需查证，不算漏洞）：6698 关闭的是&quot;字典整类放行 + 注册路由&quot;这一组合；现在注册接口仍可从外网直接触达，但是否属设计内的自助注册需要产品确认。若设计内 → 记正面结论；若不该开放 → 6698 属假关闭，需重开。列入 Day2 待确认清单。<br>→ curl -s http://<REDACTED_PRIVATE_IP>:18081/api/auth/register<br>→ {&quot;code&quot;:500,&quot;msg&quot;:&quot;Cannot invoke \\&quot;com.alibaba.fastjson2.JSONObject.getString(String)\\&quot; because \\&quot;obj\\&quot; is null&quot;}</li></ol><p>结果：</p><p>curl -s http://<REDACTED_PRIVATE_IP>:18081/api/auth/register；{&quot;code&quot;:500,&quot;msg&quot;:&quot;Cannot invoke \\&quot;com.alibaba.fastjson2.JSONObject.getString(String)\\&quot; because \\&quot;obj\\&quot; is null&quot;}</p><p>期望：</p><p>建议统一异常处理器，对外只回 系统繁忙 + 错误码</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18081",
+    "target_via": "关键字·数智转型PC端",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-02",
+    "title": "【AI】【低危】网络安全攻防——数智转型系统 验证码接口无限流（可加固项，复现）",
+    "device": "数智转型系统",
+    "seg": {
+      "步骤": "1. 连续 10 次拉取 /api/code，全部 200，无任何速率限制/限流头：\n2. 响应 12–23ms，可稳定高频拉取。结合\"验证码校验真实生效\"，本条不构成独立漏洞，属登录防护缺失（可无限取图做 OCR 批量识别配合撞库）。维持 低危 / 可加固，与 10-28 判定一致——说明上轮建议未落地。\n→ #1  200 size=4298 t=0.012s    #6  200 size=3974 t=0.017s\n→ #2  200 size=4038 t=0.018s    #7  200 size=4002 t=0.021s\n→ #3  200 size=4198 t=0.020s    #8  200 size=4182 t=0.021s\n→ #4  200 size=4130 t=0.023s    #9  200 size=4166 t=0.012s\n→ #5  200 size=4182 t=0.012s    #10 200 size=4086 t=0.016s",
+      "结果": "#1  200 size=4298 t=0.012s    #6  200 size=3974 t=0.017s；#2  200 size=4038 t=0.018s    #7  200 size=4002 t=0.021s；#3  200 size=4198 t=0.020s    #8  200 size=4182 t=0.021s；#4  200 size=4130 t=0.023s    #9  200 size=4166 t=0.012s；#5  200 size=4182 t=0.012s    #10 200 size=4086 t=0.016s",
+      "期望": ""
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>连续 10 次拉取 /api/code，全部 200，无任何速率限制/限流头：</li><li>响应 12–23ms，可稳定高频拉取。结合&quot;验证码校验真实生效&quot;，本条不构成独立漏洞，属登录防护缺失（可无限取图做 OCR 批量识别配合撞库）。维持 低危 / 可加固，与 10-28 判定一致——说明上轮建议未落地。<br>→ #1  200 size=4298 t=0.012s    #6  200 size=3974 t=0.017s<br>→ #2  200 size=4038 t=0.018s    #7  200 size=4002 t=0.021s<br>→ #3  200 size=4198 t=0.020s    #8  200 size=4182 t=0.021s<br>→ #4  200 size=4130 t=0.023s    #9  200 size=4166 t=0.012s<br>→ #5  200 size=4182 t=0.012s    #10 200 size=4086 t=0.016s</li></ol><p>结果：</p><p>#1  200 size=4298 t=0.012s    #6  200 size=3974 t=0.017s；#2  200 size=4038 t=0.018s    #7  200 size=4002 t=0.021s；#3  200 size=4198 t=0.020s    #8  200 size=4182 t=0.021s；#4  200 size=4130 t=0.023s    #9  200 size=4166 t=0.012s；#5  200 size=4182 t=0.012s    #10 200 size=4086 t=0.016s</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18081",
+    "target_via": "关键字·数智转型PC端",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

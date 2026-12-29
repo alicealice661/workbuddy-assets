@@ -1,0 +1,5 @@
+﻿编号,bugID,状态,链接,附件,错误
+D-03,6688,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6688.html,,
+D-05+D-06,6689,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6689.html,,
+D-04+D-13,6690,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6690.html,,
+D-07,6691,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6691.html,,

@@ -1,0 +1,9 @@
+﻿编号,bugID,状态,链接,附件,错误
+PERF-01,6930,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6930.html,,
+PERF-02,6931,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6931.html,,
+PERF-03,6932,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6932.html,,
+PERF-04,6933,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6933.html,,
+PERF-05,6934,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6934.html,,
+PERF-06,6935,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6935.html,,
+PERF-07,6936,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6936.html,,
+PERF-08,6934,跳过(已存在),http://<REDACTED_PRIVATE_IP>:8099/bug-view-6934.html,,

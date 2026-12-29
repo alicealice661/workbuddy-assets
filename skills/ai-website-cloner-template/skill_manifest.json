@@ -1,0 +1,7 @@
+{
+  "slug": "ai-website-cloner-template",
+  "generated_at": "2026-08-15T07:16:08",
+  "version": "2.0.1",
+  "displayName": "网页结构还原 模板生成器",
+  "description": "输入网址或HTML文件，自动解析页面结构并生成可复用的结构化模板。"
+}

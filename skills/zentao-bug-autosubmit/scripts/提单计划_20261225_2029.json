@@ -1,0 +1,149 @@
+[
+  {
+    "no": "BUG-02",
+    "title": "【AI】测试IGW端——i国网 临时车辆并发提交数据库死锁",
+    "severity_raw": "高",
+    "device": "i国网",
+    "seg": {
+      "步骤": "1. 环境 http://<REDACTED_PRIVATE_IP>:18081/，admin 登录后调用 POST /api/access/temporaryVehicles/submit\n2. 同部门不同车牌（苏C110001 / 苏C220001 / 苏C310001）按 2 并发连续提交 3 轮\n→ 3 轮均为 1 成功 1 失败：round1 成功 786 ms / Deadlock 752 ms；round2 Deadlock 192 ms / 成功 252 ms；round3 成功 234 ms / Deadlock 201 ms\n→ 失败请求返回 MySQLTransactionRollbackException: Deadlock，堆栈指向 FlowUserMapper.xml 的 delete from flow_user where associated in (?)，响应包含 jar 路径，且失败请求数据未落库",
+      "结果": "3 轮均为 1 成功 1 失败：round1 成功 786 ms / Deadlock 752 ms；round2 Deadlock 192 ms / 成功 252 ms；round3 成功 234 ms / Deadlock 201 ms；失败请求返回 MySQLTransactionRollbackException: Deadlock，堆栈指向 FlowUserMapper.xml 的 delete from flow_user where associated in (?)，响应包含 jar 路径，且失败请求数据未落库",
+      "期望": "并发提交均应成功且无数据丢失；修复临时车辆提交事务与流程用户删除之间的锁顺序/死锁问题，异常返回友好业务提示且不泄露堆栈与 jar 路径"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>环境 http://<REDACTED_PRIVATE_IP>:18081/，admin 登录后调用 POST /api/access/temporaryVehicles/submit</li><li>同部门不同车牌（苏C110001 / 苏C220001 / 苏C310001）按 2 并发连续提交 3 轮<br>→ 3 轮均为 1 成功 1 失败：round1 成功 786 ms / Deadlock 752 ms；round2 Deadlock 192 ms / 成功 252 ms；round3 成功 234 ms / Deadlock 201 ms<br>→ 失败请求返回 MySQLTransactionRollbackException: Deadlock，堆栈指向 FlowUserMapper.xml 的 delete from flow_user where associated in (?)，响应包含 jar 路径，且失败请求数据未落库</li></ol><p>结果：</p><p>3 轮均为 1 成功 1 失败：round1 成功 786 ms / Deadlock 752 ms；round2 Deadlock 192 ms / 成功 252 ms；round3 成功 234 ms / Deadlock 201 ms；失败请求返回 MySQLTransactionRollbackException: Deadlock，堆栈指向 FlowUserMapper.xml 的 delete from flow_user where associated in (?)，响应包含 jar 路径，且失败请求数据未落库</p><p>期望：</p><p>并发提交均应成功且无数据丢失；修复临时车辆提交事务与流程用户删除之间的锁顺序/死锁问题，异常返回友好业务提示且不泄露堆栈与 jar 路径</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "BUG-03",
+    "title": "【AI】测试IGW端——i国网 审批人接口返回完整员工对象",
+    "severity_raw": "高",
+    "device": "i国网",
+    "seg": {
+      "步骤": "1. admin 登录后请求 GET /api/system/auditFlow/getNextAuditorForWeb?deptType=0&flowCode=visit_invitation_flow&currentNode=init\n→ nextAuditorList 返回 41 项，全部包含 bcrypt password 与 phonenumber（示例：userId 101171，password=$2a$10$4Jzs0JiT9a0yV...，phonenumber=<REDACTED_PHONE>，email=1037973670@qq.com）",
+      "结果": "nextAuditorList 返回 41 项，全部包含 bcrypt password 与 phonenumber（示例：userId 101171，password=$2a$10$4Jzs0JiT9a0yV...，phonenumber=<REDACTED_PHONE>，email=1037973670@qq.com）",
+      "期望": "审批人接口仅返回 userId、userName 等前端必要字段，剔除 password、phonenumber、email 等敏感信息"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>admin 登录后请求 GET /api/system/auditFlow/getNextAuditorForWeb?deptType=0&amp;flowCode=visit_invitation_flow&amp;currentNode=init<br>→ nextAuditorList 返回 41 项，全部包含 bcrypt password 与 phonenumber（示例：userId 101171，password=$2a$10$4Jzs0JiT9a0yV...，phonenumber=<REDACTED_PHONE>，email=1037973670@qq.com）</li></ol><p>结果：</p><p>nextAuditorList 返回 41 项，全部包含 bcrypt password 与 phonenumber（示例：userId 101171，password=$2a$10$4Jzs0JiT9a0yV...，phonenumber=<REDACTED_PHONE>，email=1037973670@qq.com）</p><p>期望：</p><p>审批人接口仅返回 userId、userName 等前端必要字段，剔除 password、phonenumber、email 等敏感信息</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "BUG-04",
+    "title": "【AI】测试IGW端——i国网 H5 接口日志明文展示登录密码",
+    "severity_raw": "中",
+    "device": "i国网",
+    "seg": {
+      "步骤": "1. admin 账号登录后进入 H5 页面 #/pages/devtools/apiLog\n2. 点击 POST /api/auth/ologin 日志条目\n→ localStorage 的 DEV_API_LOG_LIST 中包含明文密码 <REDACTED_CREDENTIAL>\n→ 点击后页面 DOM 的 SPAN 可见文本：{\"loginName\":\"admin\",\"password\":\"<REDACTED_CREDENTIAL>\"}",
+      "结果": "localStorage 的 DEV_API_LOG_LIST 中包含明文密码 <REDACTED_CREDENTIAL>；点击后页面 DOM 的 SPAN 可见文本：{\"loginName\":\"admin\",\"password\":\"<REDACTED_CREDENTIAL>\"}",
+      "期望": "接口日志对 password 等敏感字段脱敏展示（如 ******），localStorage 不落明文凭据"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>admin 账号登录后进入 H5 页面 #/pages/devtools/apiLog</li><li>点击 POST /api/auth/ologin 日志条目<br>→ localStorage 的 DEV_API_LOG_LIST 中包含明文密码 <REDACTED_CREDENTIAL><br>→ 点击后页面 DOM 的 SPAN 可见文本：{&quot;loginName&quot;:&quot;admin&quot;,&quot;password&quot;:&quot;<REDACTED_CREDENTIAL>&quot;}</li></ol><p>结果：</p><p>localStorage 的 DEV_API_LOG_LIST 中包含明文密码 <REDACTED_CREDENTIAL>；点击后页面 DOM 的 SPAN 可见文本：{&quot;loginName&quot;:&quot;admin&quot;,&quot;password&quot;:&quot;<REDACTED_CREDENTIAL>&quot;}</p><p>期望：</p><p>接口日志对 password 等敏感字段脱敏展示（如 ******），localStorage 不落明文凭据</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "BUG-05",
+    "title": "【AI】测试IGW端——i国网 内部拜访空参生成空白草稿与工作流",
+    "severity_raw": "中",
+    "device": "i国网",
+    "seg": {
+      "步骤": "1. admin 登录后 POST /api/access/InternalVisit/submit，body 为 {}\n2. POST /api/access/InternalVisit/add，body 为 {}\n→ submit {} 返回 code 500「被拜访人信息缺失，请完善后重试」，但记录总数由 9856 变为 9857，仍新增空白记录 1586112631222177792（待提交）\n→ add {} 返回 code 200「操作成功」，新增空白记录 1586112631780020224",
+      "结果": "submit {} 返回 code 500「被拜访人信息缺失，请完善后重试」，但记录总数由 9856 变为 9857，仍新增空白记录 1586112631222177792（待提交）；add {} 返回 code 200「操作成功」，新增空白记录 1586112631780020224",
+      "期望": "必填校验失败时不得落库或生成流程实例；add 接口同样先做数据完整性校验，不生成空白草稿"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>admin 登录后 POST /api/access/InternalVisit/submit，body 为 {}</li><li>POST /api/access/InternalVisit/add，body 为 {}<br>→ submit {} 返回 code 500「被拜访人信息缺失，请完善后重试」，但记录总数由 9856 变为 9857，仍新增空白记录 1586112631222177792（待提交）<br>→ add {} 返回 code 200「操作成功」，新增空白记录 1586112631780020224</li></ol><p>结果：</p><p>submit {} 返回 code 500「被拜访人信息缺失，请完善后重试」，但记录总数由 9856 变为 9857，仍新增空白记录 1586112631222177792（待提交）；add {} 返回 code 200「操作成功」，新增空白记录 1586112631780020224</p><p>期望：</p><p>必填校验失败时不得落库或生成流程实例；add 接口同样先做数据完整性校验，不生成空白草稿</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "BUG-06",
+    "title": "【AI】测试IGW端——i国网 内部拜访更新接口缺少数据完整性前置校验",
+    "severity_raw": "中",
+    "device": "i国网",
+    "seg": {
+      "步骤": "1. 新建内部拜访草稿 1586112852165529600（subjectMatter=【缺陷复测2】BUG-06-edit校验-1798200372553，peosonName=李瑞江，待提交）\n2. PUT /api/access/InternalVisit/edit，body 仅 {\"id\":\"1586112852165529600\"}\n3. PUT /api/access/InternalVisit/edit，传完整字段但 peosonName=\"\"\n→ 仅传 id 时 598 ms 返回 code 200「操作成功」，记录节点直接被推进到「被拜访人审批」\n→ peosonName 置空时 143 ms 返回 code 500「流程流转失败：无法跳转到该节点,请检查当前用户是否有权限!」，记录保持「被拜访人审批」、nextAuditUser=101236",
+      "结果": "仅传 id 时 598 ms 返回 code 200「操作成功」，记录节点直接被推进到「被拜访人审批」；peosonName 置空时 143 ms 返回 code 500「流程流转失败：无法跳转到该节点,请检查当前用户是否有权限!」，记录保持「被拜访人审批」、nextAuditUser=101236",
+      "期望": "更新接口在流程流转前完成必填字段校验，缺被拜访人信息时直接业务拦截并返回明确提示，不得推进流程节点或返回权限类技术报错"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>新建内部拜访草稿 1586112852165529600（subjectMatter=【缺陷复测2】BUG-06-edit校验-1798200372553，peosonName=李瑞江，待提交）</li><li>PUT /api/access/InternalVisit/edit，body 仅 {&quot;id&quot;:&quot;1586112852165529600&quot;}</li><li>PUT /api/access/InternalVisit/edit，传完整字段但 peosonName=&quot;&quot;<br>→ 仅传 id 时 598 ms 返回 code 200「操作成功」，记录节点直接被推进到「被拜访人审批」<br>→ peosonName 置空时 143 ms 返回 code 500「流程流转失败：无法跳转到该节点,请检查当前用户是否有权限!」，记录保持「被拜访人审批」、nextAuditUser=101236</li></ol><p>结果：</p><p>仅传 id 时 598 ms 返回 code 200「操作成功」，记录节点直接被推进到「被拜访人审批」；peosonName 置空时 143 ms 返回 code 500「流程流转失败：无法跳转到该节点,请检查当前用户是否有权限!」，记录保持「被拜访人审批」、nextAuditUser=101236</p><p>期望：</p><p>更新接口在流程流转前完成必填字段校验，缺被拜访人信息时直接业务拦截并返回明确提示，不得推进流程节点或返回权限类技术报错</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "BUG-07",
+    "title": "【AI】测试IGW端——i国网 空参处理不一致，部分接口生成空单或 500 无提示",
+    "severity_raw": "中",
+    "device": "i国网",
+    "seg": {
+      "步骤": "1. 以空 body {} 调用 POST /api/property/borrow\n2. 以空 body {} 调用 POST /api/property/scrap\n3. 以空 body {} 依次调用 POST /api/property/repair、POST /api/property/trans、POST /api/access/overnightParking/save、POST /api/access/temporaryVehicles/save、POST /api/access/temporaryVehicles/submit\n→ borrow {} 返回 200「操作成功」，生成空借用单 1586112637035483136；scrap {} 返回 200「操作成功」，生成空报废单 1586112642613907456\n→ repair {} 返回 500「新增报修申请异常」\n→ trans / overnightParking/save / temporaryVehicles/save / temporaryVehicles/submit {} 均返回 500 且 msg 为空\n→ temporaryVehicles/save {} 虽返回 500 空 msg，实际仍生成空白草稿记录 1586112647147950080",
+      "结果": "borrow {} 返回 200「操作成功」，生成空借用单 1586112637035483136；scrap {} 返回 200「操作成功」，生成空报废单 1586112642613907456；repair {} 返回 500「新增报修申请异常」；trans / overnightParking/save / temporaryVehicles/save / temporaryVehicles/submit {} 均返回 500 且 msg 为空；temporaryVehicles/save {} 虽返回 500 空 msg，实际仍生成空白草稿记录 1586112647147950080",
+      "期望": "统一空参校验：必填缺失返回明确业务提示（不返回 500 或空 msg），校验失败不得生成任何单据或草稿记录"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>以空 body {} 调用 POST /api/property/borrow</li><li>以空 body {} 调用 POST /api/property/scrap</li><li>以空 body {} 依次调用 POST /api/property/repair、POST /api/property/trans、POST /api/access/overnightParking/save、POST /api/access/temporaryVehicles/save、POST /api/access/temporaryVehicles/submit<br>→ borrow {} 返回 200「操作成功」，生成空借用单 1586112637035483136；scrap {} 返回 200「操作成功」，生成空报废单 1586112642613907456<br>→ repair {} 返回 500「新增报修申请异常」<br>→ trans / overnightParking/save / temporaryVehicles/save / temporaryVehicles/submit {} 均返回 500 且 msg 为空<br>→ temporaryVehicles/save {} 虽返回 500 空 msg，实际仍生成空白草稿记录 1586112647147950080</li></ol><p>结果：</p><p>borrow {} 返回 200「操作成功」，生成空借用单 1586112637035483136；scrap {} 返回 200「操作成功」，生成空报废单 1586112642613907456；repair {} 返回 500「新增报修申请异常」；trans / overnightParking/save / temporaryVehicles/save / temporaryVehicles/submit {} 均返回 500 且 msg 为空；temporaryVehicles/save {} 虽返回 500 空 msg，实际仍生成空白草稿记录 1586112647147950080</p><p>期望：</p><p>统一空参校验：必填缺失返回明确业务提示（不返回 500 或空 msg），校验失败不得生成任何单据或草稿记录</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "BUG-08",
+    "title": "【AI】测试IGW端——i国网 异常响应泄露内部技术信息/提示不友好",
+    "severity_raw": "中",
+    "device": "i国网",
+    "seg": {
+      "步骤": "1. POST /api/access/InternalVisit/submit，不传 body\n2. GET /api/system/dept/listAll\n3. GET /api/system/dept/list\n4. GET /api/system/auditFlow/getNextAuditorForWeb?flowCode=unknown_flow...\n→ 无 body 时返回 Required request body is missing: public com.sankun.common.core.web.domain.AjaxResult com.sankun.access.controller.BizAccessInternalVisitController.submit(com.sankun.access.domain.BizAccessInternalVisit)\n→ dept/listAll 返回 参数[deptId]要求类型为：'java.lang.Long'，但输入值为：'listAll'\n→ dept/list 返回 code 500「服务器繁忙，请稍后重试」\n→ getNextAuditorForWeb 传入 unknown_flow 返回 code 500，msg 为空",
+      "结果": "无 body 时返回 Required request body is missing: public com.sankun.common.core.web.domain.AjaxResult com.sankun.access.controller.BizAccessInternalVisitController.submit(com.sankun.access.domain.BizAccessInternalVisit)；dept/listAll 返回 参数[deptId]要求类型为：'java.lang.Long'，但输入值为：'listAll'；dept/list 返回 code 500「服务器繁忙，请稍后重试」；getNextAuditorForWeb 传入 unknown_flow 返回 code 500，msg 为空",
+      "期望": "统一异常处理，对前端只返回友好业务提示，类名、方法签名、Java 类型、堆栈等技术细节仅记录服务端日志"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>POST /api/access/InternalVisit/submit，不传 body</li><li>GET /api/system/dept/listAll</li><li>GET /api/system/dept/list</li><li>GET /api/system/auditFlow/getNextAuditorForWeb?flowCode=unknown_flow...<br>→ 无 body 时返回 Required request body is missing: public com.sankun.common.core.web.domain.AjaxResult com.sankun.access.controller.BizAccessInternalVisitController.submit(com.sankun.access.domain.BizAccessInternalVisit)<br>→ dept/listAll 返回 参数[deptId]要求类型为：&#x27;java.lang.Long&#x27;，但输入值为：&#x27;listAll&#x27;<br>→ dept/list 返回 code 500「服务器繁忙，请稍后重试」<br>→ getNextAuditorForWeb 传入 unknown_flow 返回 code 500，msg 为空</li></ol><p>结果：</p><p>无 body 时返回 Required request body is missing: public com.sankun.common.core.web.domain.AjaxResult com.sankun.access.controller.BizAccessInternalVisitController.submit(com.sankun.access.domain.BizAccessInternalVisit)；dept/listAll 返回 参数[deptId]要求类型为：&#x27;java.lang.Long&#x27;，但输入值为：&#x27;listAll&#x27;；dept/list 返回 code 500「服务器繁忙，请稍后重试」；getNextAuditorForWeb 传入 unknown_flow 返回 code 500，msg 为空</p><p>期望：</p><p>统一异常处理，对前端只返回友好业务提示，类名、方法签名、Java 类型、堆栈等技术细节仅记录服务端日志</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

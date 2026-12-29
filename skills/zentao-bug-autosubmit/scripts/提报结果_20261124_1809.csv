@@ -1,0 +1,4 @@
+﻿编号,bugID,状态,链接,附件,错误
+N-04,6937,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6937.html,,
+N-05,6938,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6938.html,N-05_验证码样例_18081.jpg;N-05_验证码样例_18082.jpg,
+N-06,6939,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6939.html,,

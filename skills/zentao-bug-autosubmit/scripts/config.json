@@ -1,0 +1,80 @@
+{
+  "base_url": "http://<REDACTED_PRIVATE_IP>:8099",
+  "account": "yuhaoyang",
+  "password": "15862789kkR",
+  "product_id": 4,
+  "project_id": 210,
+  "module_id": 0,
+  "build_value": "trunk",
+  "build_text": "主干",
+  "assigned_to": "yangxiaowei",
+  "assigned_text": "杨小伟",
+  "feedback_by": "俞浩洋",
+  "title_prefix": "",
+  "bug_type": "codeerror",
+  "end": "attack",
+  "attack_default_level": "中危",
+  "devices": {
+    "PC": "智慧后勤系统",
+    "APK": "",
+    "IGW": ""
+  },
+  "evidence_dir": "",
+  "default_csv": "F:/WorkBuddy/spaces/2026_12_29_10-07-23/.sheet-materials/20261229_1747/zentao_bugs.json",
+  "headless": true,
+  "interval": 5,
+  "use_proxy": false,
+  "dup_scope": "product",
+  "targets": {
+    "数智转型PC端": {
+      "product_id": 47,
+      "project_id": 285,
+      "device": "数智转型系统",
+      "end": "attack",
+      "match": [
+        "数智转型PC",
+        "数智转型 PC",
+        "226:18081",
+        "数智转型",
+        "152:18081",
+        "152:18082"
+      ]
+    },
+    "数智转型H5端": {
+      "product_id": 47,
+      "project_id": 285,
+      "device": "h5智慧后勤",
+      "end": "attack",
+      "match": [
+        "数智转型H5",
+        "数智转型 H5",
+        "226:18082",
+        "h5智慧后勤"
+      ]
+    },
+    "智慧后勤PC端": {
+      "product_id": 4,
+      "project_id": 210,
+      "device": "智慧后勤系统",
+      "end": "attack",
+      "match": [
+        "智慧后勤PC",
+        "159:18081",
+        "159:18080",
+        "三坤门户"
+      ]
+    },
+    "国产化智慧后勤": {
+      "product_id": 4,
+      "project_id": 210,
+      "device": "国产化智慧后勤系统",
+      "end": "attack",
+      "match": [
+        "207:18080",
+        "209:29000",
+        "国产化智慧后勤"
+      ]
+    }
+  },
+  "override_severity": true
+}

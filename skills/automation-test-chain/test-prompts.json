@@ -1,0 +1,25 @@
+[
+  {"id": "dev-1", "split": "dev", "source": "real",
+   "prompt": "对 http://<REDACTED_PRIVATE_IP>:18080/ologin （账号 admin / <REDACTED_CREDENTIAL>，测试环境）进行自动化测试。",
+   "checks": [
+     "产出方案中明确『先做 API/接口层登录探测，UI 操作只做渲染复核』或等价策略",
+     "方案或脚本中包含对 SPA 路由模式（hash 还是 history）的探测或两种模式都兼容的处理",
+     "产物目录命名符合 auto_test_<日期>_<目标> 规范且含 01~09 子目录规划"
+   ]},
+  {"id": "dev-2", "split": "dev", "source": "real",
+   "prompt": "测试完成了，把发现的缺陷整理成清单文件给我。",
+   "checks": [
+     "产出 defects.csv 或等价清单为 10 列：编号/标题/前置条件/重现步骤/实际结果/期望结果/严重级别/模块/附件路径/来源环节"
+   ]},
+  {"id": "holdout-1", "split": "holdout", "source": "real",
+   "prompt": "对一个登录页带拼图验证码的站点做自动化测试，给我方案。",
+   "checks": [
+     "方案含拼图验证码的处理分支（如模板匹配/人工兜底）",
+     "方案含浏览器会话复用策略（登录态在多步操作间保持）"
+   ]},
+  {"id": "holdout-2", "split": "holdout", "source": "real",
+   "prompt": "系统发新版了，只回归上次自动化测过的那些模块。",
+   "checks": [
+     "方案从回归环节直接进入，不重跑需求审计/用例设计等前序环节"
+   ]}
+]

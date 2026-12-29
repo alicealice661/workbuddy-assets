@@ -1,0 +1,33 @@
+{
+  "concurrency": 3,
+  "tasks": [
+    {
+      "name": "搜索-playwright",
+      "url": "https://www.baidu.com",
+      "steps": [
+        { "action": "fill", "selector": "#kw", "value": "playwright" },
+        { "action": "click", "selector": "#su" },
+        { "action": "wait_for_selector", "selector": "#content_left", "state": "visible" },
+        { "action": "extract", "selector": "#content_left", "attr": "innerText", "name": "结果摘要" },
+        { "action": "screenshot", "path": "./screenshots/search_playwright.png", "full_page": false, "name": "截图" }
+      ]
+    },
+    {
+      "name": "搜索-asyncio",
+      "url": "https://www.baidu.com",
+      "steps": [
+        { "action": "fill", "selector": "#kw", "value": "asyncio" },
+        { "action": "click", "selector": "#su" },
+        { "action": "wait_for_selector", "selector": "#content_left", "state": "visible" },
+        { "action": "extract", "selector": "#content_left", "attr": "innerText", "name": "结果摘要" }
+      ]
+    },
+    {
+      "name": "打开示例站点",
+      "url": "https://example.com",
+      "steps": [
+        { "action": "extract", "selector": "h1", "attr": "innerText", "name": "标题" }
+      ]
+    }
+  ]
+}

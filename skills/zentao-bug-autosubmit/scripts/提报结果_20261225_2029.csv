@@ -1,0 +1,8 @@
+﻿编号,bugID,状态,链接,附件,错误
+BUG-02,7224,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-7224.html,,
+BUG-03,7225,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-7225.html,,
+BUG-04,7226,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-7226.html,,
+BUG-05,7227,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-7227.html,,
+BUG-06,7228,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-7228.html,,
+BUG-07,7229,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-7229.html,,
+BUG-08,7230,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-7230.html,,

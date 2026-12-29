@@ -1,0 +1,72 @@
+{
+  "_comment": "Postman collection 模板（模板文件，不是成品）。gen_scripts.py 按此结构生成完整集合。变量 API_BASE_URL_ENV / AUTH_TOKEN_ENV 由用户在 Collection Variables 中设置；包内不含任何真实凭证。",
+  "info": {
+    "name": "APITestForge 生成集合（模板）",
+    "description": "生成物归用户所有；含接口信息，请勿外发；请在测试环境使用。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "API_BASE_URL_ENV", "value": "http://127.0.0.1:8000" },
+    { "key": "AUTH_TOKEN_ENV", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "TC-001 GET — 正常路径",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{AUTH_TOKEN_ENV}}" }
+        ],
+        "url": {
+          "raw": "{{API_BASE_URL_ENV}}/api/users/1",
+          "host": ["{{API_BASE_URL_ENV}}"],
+          "path": ["api", "users", "1"]
+        },
+        "description": "场景：正常路径；期望状态码：200；断言：响应结构含必需字段"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"状态码符合期望\", function () {",
+              "    var expected = \"200\".split(\"/\").map(function (s) { return s.trim(); });",
+              "    pm.expect(expected).to.include(String(pm.response.code));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-002 GET — 权限（未带 Token）",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{API_BASE_URL_ENV}}/api/users/1",
+          "host": ["{{API_BASE_URL_ENV}}"],
+          "path": ["api", "users", "1"]
+        },
+        "description": "场景：权限；期望状态码：401；注意：本集合不含越权 / 注入 / 重放用例"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"状态码符合期望\", function () {",
+              "    pm.expect(String(pm.response.code)).to.eql(\"401\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

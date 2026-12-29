@@ -1,0 +1,3 @@
+﻿编号,bugID,状态,链接,附件,错误
+C-04,6669,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6669.html,47_set_matalgo.png,
+C-05,6670,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6670.html,20_query.png;24_query_goods.png,

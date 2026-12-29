@@ -1,0 +1,62 @@
+[
+  {
+    "no": "MD-01",
+    "title": "【AI】【高危】网络安全攻防——副作用接口白名单（144 条，Day4 不批量跑，改人工单点）",
+    "device": "",
+    "seg": {
+      "步骤": "1. 本站副作用面远超第八轮（13 个独立接口）：去重后 141 个独立操作。高危代表：",
+      "结果": "",
+      "期望": ""
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>本站副作用面远超第八轮（13 个独立接口）：去重后 141 个独立操作。高危代表：</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18081",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-02",
+    "title": "【AI】【中危】网络安全攻防——定性",
+    "device": "",
+    "seg": {
+      "步骤": "1. 中危 · 敏感信息泄露 + 密码可离线还原（C 候选编号，暂不对外）\n2. 与第八轮 L-9 对比，本站多一个致命要素：\n3. 此外：① 该密钥对是 RuoYi-Vue3 前端模板的出厂默认值，研发未更换；② 512-bit RSA 本身已属可被现代算力分解的强度；③ 登录接口 /api/auth/login 为明文 POST（见第七节），加密仅保护 Cookie 存储侧。\n4. 建议：改为仅存用户名 + 服务端 Session；若必须存密码，更换随机生成、仅存服务端的密钥对（前端只留公钥），去掉回填解密逻辑；Cookie 加 HttpOnly 并缩短有效期。",
+      "结果": "",
+      "期望": "建议：改为仅存用户名 + 服务端 Session"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>中危 · 敏感信息泄露 + 密码可离线还原（C 候选编号，暂不对外）</li><li>与第八轮 L-9 对比，本站多一个致命要素：</li><li>此外：① 该密钥对是 RuoYi-Vue3 前端模板的出厂默认值，研发未更换；② 512-bit RSA 本身已属可被现代算力分解的强度；③ 登录接口 /api/auth/login 为明文 POST（见第七节），加密仅保护 Cookie 存储侧。</li><li>建议：改为仅存用户名 + 服务端 Session；若必须存密码，更换随机生成、仅存服务端的密钥对（前端只留公钥），去掉回填解密逻辑；Cookie 加 HttpOnly 并缩短有效期。</li></ol><p>期望：</p><p>建议：改为仅存用户名 + 服务端 Session</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18081",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-03",
+    "title": "【AI】【低危】网络安全攻防——新增 N-02 · bundle 硬编码内网资产地址（6 处）",
+    "device": "",
+    "seg": {
+      "步骤": "1. 定性：低危 · 内网信息泄露（与第八轮 N-04 同族，数量放大 6 倍）。攻击者据此获知内网资产拓扑（Wiki/报表/OMS/摄像头/RTSP），为横向移动提供路标。其中两项需要单独关注：\n2. OMS Token 以 URL 查询参数传给 <REDACTED_PRIVATE_IP>:3000——Token 会进入浏览器历史、93 侧 nginx access 日志、Referer 头，跨系统会话凭据的处理方式不规范；\n3. 摄像头流地址硬编码在 center 大屏页，且 RTSP 约定 admin 账号。\n4. 建议：内网地址改配置下发或走反代，前端不落内网 IP；OMS 跳转改 POST 表单或一次性 ticket，不在 URL 传 Token。",
+      "结果": "",
+      "期望": "建议：内网地址改配置下发或走反代，前端不落内网 IP"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>定性：低危 · 内网信息泄露（与第八轮 N-04 同族，数量放大 6 倍）。攻击者据此获知内网资产拓扑（Wiki/报表/OMS/摄像头/RTSP），为横向移动提供路标。其中两项需要单独关注：</li><li>OMS Token 以 URL 查询参数传给 <REDACTED_PRIVATE_IP>:3000——Token 会进入浏览器历史、93 侧 nginx access 日志、Referer 头，跨系统会话凭据的处理方式不规范；</li><li>摄像头流地址硬编码在 center 大屏页，且 RTSP 约定 admin 账号。</li><li>建议：内网地址改配置下发或走反代，前端不落内网 IP；OMS 跳转改 POST 表单或一次性 ticket，不在 URL 传 Token。</li></ol><p>期望：</p><p>建议：内网地址改配置下发或走反代，前端不落内网 IP</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:8888",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

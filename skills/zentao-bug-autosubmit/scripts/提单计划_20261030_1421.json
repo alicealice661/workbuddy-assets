@@ -1,0 +1,44 @@
+[
+  {
+    "no": "D-08",
+    "title": "【中危】网络安全攻防——数智转型系统 h5 移动端入口（18082）无独立鉴权且硬编码内网地址",
+    "device": "数智转型系统",
+    "seg": {
+      "步骤": "1. 在 18081 正常登录，从浏览器开发者工具复制请求头中的 Authorization 值\n   （无需额外账号，用自己现有账号即可）\n2. 不重新登录，把该 Token 原样用于 18082 的同一接口\n   curl -s http://<REDACTED_PRIVATE_IP>:18082/api/getInfo -H \"Authorization: Bearer <18081 的 Token>\" | head -c 200\n→ HTTP 200，返回用户信息、角色与权限清单，与 18081 返回完全一致\n3. 无 Token 直接访问 18082 同一接口作为对照\n   curl -s -o /dev/null -w \"%{http_code}\" http://<REDACTED_PRIVATE_IP>:18082/api/getInfo\n→ HTTP 401，说明 18082 自身无入口级访问控制，完全依赖 18081 签发的会话\n4. 检查前端 bundle 中是否含内网地址\n   curl -s http://<REDACTED_PRIVATE_IP>:18082/ | grep -oE 'src=\"[^\"]+\\.js\"'\n   # 逐个下载后检索内网段\n   grep -oE '192\\.168\\.[0-9]+\\.[0-9]+(:[0-9]+)?' *.js | sort -u\n→ 命中 3 处内网地址，随前端包对外分发",
+      "结果": "HTTP 200，返回用户信息、角色与权限清单，与 18081 返回完全一致；HTTP 401，说明 18082 自身无入口级访问控制，完全依赖 18081 签发的会话；命中 3 处内网地址，随前端包对外分发",
+      "期望": "1. 先确认 18082 是否必须对外暴露。若仅供内网 App 使用，直接在网关做来源限制（按来源网段放行），不要仅靠应用层登录。\n2. 若必须对外暴露，与主站统一走同一套网关/WAF 策略，不要为 18082 单独开口子，避免主站策略收紧后此处成为绕过路径。\n3. 前端 bundle 中硬编码的内网地址改为同域相对路径或对外正式域名，内网地址在网关层做映射。\n注：两入口共用同一后端与同一会话，本身是产品设计选择，本条关注的是「入口级暴露面未收敛」，非会话共享机制本身。\n验收标准：无 Token 访问 http://<REDACTED_PRIVATE_IP>:18082/api/getInfo 返回 401，且其网关/WAF 规则与 18081 一致（可提供规则截图核对）。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>在 18081 正常登录，从浏览器开发者工具复制请求头中的 Authorization 值<br>（无需额外账号，用自己现有账号即可）</li><li>不重新登录，把该 Token 原样用于 18082 的同一接口<br>curl -s http://<REDACTED_PRIVATE_IP>:18082/api/getInfo -H &quot;Authorization: Bearer &lt;18081 的 Token&gt;&quot; | head -c 200<br>→ HTTP 200，返回用户信息、角色与权限清单，与 18081 返回完全一致</li><li>无 Token 直接访问 18082 同一接口作为对照<br>curl -s -o /dev/null -w &quot;%{http_code}&quot; http://<REDACTED_PRIVATE_IP>:18082/api/getInfo<br>→ HTTP 401，说明 18082 自身无入口级访问控制，完全依赖 18081 签发的会话</li><li>检查前端 bundle 中是否含内网地址<br>curl -s http://<REDACTED_PRIVATE_IP>:18082/ | grep -oE &#x27;src=&quot;[^&quot;]+\\.js&quot;&#x27;<br># 逐个下载后检索内网段<br>grep -oE &#x27;192\\.168\\.[0-9]+\\.[0-9]+(:[0-9]+)?&#x27; *.js | sort -u<br>→ 命中 3 处内网地址，随前端包对外分发</li></ol><p>结果：</p><p>HTTP 200，返回用户信息、角色与权限清单，与 18081 返回完全一致；HTTP 401，说明 18082 自身无入口级访问控制，完全依赖 18081 签发的会话；命中 3 处内网地址，随前端包对外分发</p><p>期望：</p><ol start=\"1\"><li>先确认 18082 是否必须对外暴露。若仅供内网 App 使用，直接在网关做来源限制（按来源网段放行），不要仅靠应用层登录。</li><li>若必须对外暴露，与主站统一走同一套网关/WAF 策略，不要为 18082 单独开口子，避免主站策略收紧后此处成为绕过路径。</li><li>前端 bundle 中硬编码的内网地址改为同域相对路径或对外正式域名，内网地址在网关层做映射。<br>注：两入口共用同一后端与同一会话，本身是产品设计选择，本条关注的是「入口级暴露面未收敛」，非会话共享机制本身。<br>验收标准：无 Token 访问 http://<REDACTED_PRIVATE_IP>:18082/api/getInfo 返回 401，且其网关/WAF 规则与 18081 一致（可提供规则截图核对）。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json"
+  },
+  {
+    "no": "D-11",
+    "title": "【低危】网络安全攻防——三坤门户系统 登录页前端包硬编码管理员凭据",
+    "device": "三坤门户系统",
+    "seg": {
+      "步骤": "1. 提取 159:18081 登录页引用的全部 JS 资源\n   curl -s http://<REDACTED_PRIVATE_IP>:18081/ | grep -oE 'src=\"[^\"]+\\.js\"' | sed 's/src=\"//;s/\"//'\n2. 在登录相关 chunk 中检索登录表单的默认值\n   grep -o 'loginForm:{[^}]*}' <登录页 chunk>.js\n→ 命中 loginForm:{ username:\"admin\", password:\"<硬编码口令>\", rememberMe:false, code:\"\", uuid:\"\" }，即登录表单默认填入管理员账号与口令\n3. 用该组凭据尝试登录，判断当前是否仍有效\n   curl -s -X POST http://<REDACTED_PRIVATE_IP>:18081/api/login -H \"Content-Type: application/json\" -d \"{\\\"username\\\":\\\"admin\\\",\\\"password\\\":\\\"<硬编码口令>\\\"}\"\n→ 提示用户名或密码错误，说明该口令当前已失效，不构成直接入侵",
+      "结果": "命中 loginForm:{ username:\"admin\", password:\"<硬编码口令>\", rememberMe:false, code:\"\", uuid:\"\" }，即登录表单默认填入管理员账号与口令；提示用户名或密码错误，说明该口令当前已失效，不构成直接入侵",
+      "期望": "1. 从源码与构建产物中删除登录表单的默认账号口令，改由配置或环境变量注入；前端任何默认值都会被最终用户读取。\n2. 排查该口令是否在其他系统复用或曾被启用。前端包已公开发布多时，历史版本可能被缓存或存档，应视该组合为已泄露。\n3. 构建流程加入硬编码口令静态扫描（如正则匹配 password\\s*[:=]\\s*[\"'][^\"']+[\"']），在 CI 阶段阻断。\n危害说明：本条当前不可直接利用，但泄漏了管理员用户名、一个曾用口令及口令构造规律（拼音缩写+数字），对后续撞库与社工有直接价值。\n验收标准：对 159:18081 全部 JS 资源检索 password://\" 与 username://\" 的硬编码赋值，零命中。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>提取 159:18081 登录页引用的全部 JS 资源<br>curl -s http://<REDACTED_PRIVATE_IP>:18081/ | grep -oE &#x27;src=&quot;[^&quot;]+\\.js&quot;&#x27; | sed &#x27;s/src=&quot;//;s/&quot;//&#x27;</li><li>在登录相关 chunk 中检索登录表单的默认值<br>grep -o &#x27;loginForm:{[^}]*}&#x27; &lt;登录页 chunk&gt;.js<br>→ 命中 loginForm:{ username:&quot;admin&quot;, password:&quot;&lt;硬编码口令&gt;&quot;, rememberMe:false, code:&quot;&quot;, uuid:&quot;&quot; }，即登录表单默认填入管理员账号与口令</li><li>用该组凭据尝试登录，判断当前是否仍有效<br>curl -s -X POST http://<REDACTED_PRIVATE_IP>:18081/api/login -H &quot;Content-Type: application/json&quot; -d &quot;{\\&quot;username\\&quot;:\\&quot;admin\\&quot;,\\&quot;password\\&quot;:\\&quot;&lt;硬编码口令&gt;\\&quot;}&quot;<br>→ 提示用户名或密码错误，说明该口令当前已失效，不构成直接入侵</li></ol><p>结果：</p><p>命中 loginForm:{ username:&quot;admin&quot;, password:&quot;&lt;硬编码口令&gt;&quot;, rememberMe:false, code:&quot;&quot;, uuid:&quot;&quot; }，即登录表单默认填入管理员账号与口令；提示用户名或密码错误，说明该口令当前已失效，不构成直接入侵</p><p>期望：</p><ol start=\"1\"><li>从源码与构建产物中删除登录表单的默认账号口令，改由配置或环境变量注入；前端任何默认值都会被最终用户读取。</li><li>排查该口令是否在其他系统复用或曾被启用。前端包已公开发布多时，历史版本可能被缓存或存档，应视该组合为已泄露。</li><li>构建流程加入硬编码口令静态扫描（如正则匹配 password\\s*[:=]\\s*[&quot;&#x27;][^&quot;&#x27;]+[&quot;&#x27;]），在 CI 阶段阻断。<br>危害说明：本条当前不可直接利用，但泄漏了管理员用户名、一个曾用口令及口令构造规律（拼音缩写+数字），对后续撞库与社工有直接价值。<br>验收标准：对 159:18081 全部 JS 资源检索 password://&quot; 与 username://&quot; 的硬编码赋值，零命中。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json"
+  },
+  {
+    "no": "D-12",
+    "title": "【低危】网络安全攻防——三坤门户系统 banner 接口匿名可读且泄露内网文件服务地址",
+    "device": "三坤门户系统",
+    "seg": {
+      "步骤": "1. 不带任何凭据访问 banner 列表接口（159:18080）\n   curl -s http://<REDACTED_PRIVATE_IP>:18080/api/web/productCentre/banner/list | head -c 400\n→ code=200，匿名返回 banner 数据，无需登录\n2. 查看返回体中的图片地址字段\n   返回的图片 URL 为绝对地址，形如 http://<REDACTED_PRIVATE_IP>:19000/xxx.png\n→ 直接暴露内网文件服务的 IP 与端口",
+      "结果": "code=200，匿名返回 banner 数据，无需登录；直接暴露内网文件服务的 IP 与端口",
+      "期望": "1. 接口返回相对路径或对外域名，内网地址在网关层做映射，前端按同域拼接。\n2. 内网文件服务（<REDACTED_PRIVATE_IP>:19000）不应由半开放区直接可达，建议限制来源并确认是否需要匿名读。\n危害说明：匿名用户即可获得内网资产地址，为横向移动与后续探测提供坐标；本条单独看危害有限，但与全站明文传输叠加后，等于把内网拓扑直接交给外部。\n验收标准：curl -s http://<REDACTED_PRIVATE_IP>:18080/api/web/productCentre/banner/list | grep -c \"192.168.\" 返回 0。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>不带任何凭据访问 banner 列表接口（159:18080）<br>curl -s http://<REDACTED_PRIVATE_IP>:18080/api/web/productCentre/banner/list | head -c 400<br>→ code=200，匿名返回 banner 数据，无需登录</li><li>查看返回体中的图片地址字段<br>返回的图片 URL 为绝对地址，形如 http://<REDACTED_PRIVATE_IP>:19000/xxx.png<br>→ 直接暴露内网文件服务的 IP 与端口</li></ol><p>结果：</p><p>code=200，匿名返回 banner 数据，无需登录；直接暴露内网文件服务的 IP 与端口</p><p>期望：</p><ol start=\"1\"><li>接口返回相对路径或对外域名，内网地址在网关层做映射，前端按同域拼接。</li><li>内网文件服务（<REDACTED_PRIVATE_IP>:19000）不应由半开放区直接可达，建议限制来源并确认是否需要匿名读。<br>危害说明：匿名用户即可获得内网资产地址，为横向移动与后续探测提供坐标；本条单独看危害有限，但与全站明文传输叠加后，等于把内网拓扑直接交给外部。<br>验收标准：curl -s http://<REDACTED_PRIVATE_IP>:18080/api/web/productCentre/banner/list | grep -c &quot;192.168.&quot; 返回 0。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json"
+  }
+]

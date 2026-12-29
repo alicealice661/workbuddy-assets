@@ -1,0 +1,23 @@
+[
+  {
+    "no": "TEST-SUBMIT-001",
+    "title": "【AI】测试PC端——数智转型系统 自动化测试流程页面-禅道提单链路连通性验证（测试数据，验证后可关闭）",
+    "severity_raw": "中",
+    "device": "数智转型系统",
+    "seg": {
+      "步骤": "1. 打开自动化测试流程页面\n2. 点击「提交 Bug 到禅道」，填入本条测试数据\n3. 提交后查看禅道 Bug 列表是否新增该条记录\n→ HTTP 200，禅道成功创建 Bug 单并返回 bugID",
+      "结果": "HTTP 200，禅道成功创建 Bug 单并返回 bugID",
+      "期望": "本单仅用于验证禅道提单链路是否通畅，验证完成后可直接关闭，无需研发修复。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>打开自动化测试流程页面</li><li>点击「提交 Bug 到禅道」，填入本条测试数据</li><li>提交后查看禅道 Bug 列表是否新增该条记录<br>→ HTTP 200，禅道成功创建 Bug 单并返回 bugID</li></ol><p>结果：</p><p>HTTP 200，禅道成功创建 Bug 单并返回 bugID</p><p>期望：</p><p>本单仅用于验证禅道提单链路是否通畅，验证完成后可直接关闭，无需研发修复。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "数智转型PC端",
+    "target_via": "别名·数智转型PC端",
+    "target_warn": "",
+    "product_id": 47,
+    "project_id": 285,
+    "target_note": ""
+  }
+]

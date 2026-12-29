@@ -1,0 +1,3 @@
+﻿编号,bugID,状态,链接,附件,错误
+MD-01,6980,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6980.html,,
+MD-02,6981,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6981.html,,

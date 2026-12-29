@@ -1,0 +1,162 @@
+[
+  {
+    "no": "PERF-01",
+    "title": "【AI】测试PC端——智慧食堂系统 移动端登录接口签发的会话令牌无效，移动端用户无法使用",
+    "device": "智慧食堂系统",
+    "seg": {
+      "步骤": "1. 调用 POST http://<REDACTED_PRIVATE_IP>:19080/app-api/auth/login，body {\"mobile\":\"<REDACTED_PHONE>\",\"password\":\"<正确密码>\"}\n→ HTTP 200 {\"code\":0,\"data\":{\"token\":\"e3864f51706d...\",\"channel\":\"WECHAT_MINI\"}}\n2. 立即携带 X-Token: <该token> 请求 /app-api/wallet、/app-api/orders、/app-api/home\n→ HTTP 401 {\"code\":40101,\"msg\":\"未登录或登录已过期\"}\n3. 同一 token 请求 /admin-api/canteens\n→ HTTP 401 {\"code\":40101}\n4. 对照组：用 /admin-api/auth/login 签发的 token 请求 /app-api/wallet\n→ HTTP 200 {\"code\":0}（admin token 可跨端访问，app 端 token 反而任何接口都不认）",
+      "结果": "HTTP 200 {\"code\":0,\"data\":{\"token\":\"e3864f51706d...\",\"channel\":\"WECHAT_MINI\"}}；HTTP 401 {\"code\":40101,\"msg\":\"未登录或登录已过期\"}；HTTP 401 {\"code\":40101}；HTTP 200 {\"code\":0}（admin token 可跨端访问，app 端 token 反而任何接口都不认）",
+      "期望": "排查 /app-api/auth/login 的会话签发/存储链路：疑似登录后单会话互踢逻辑把刚创建的新会话一并删除（先建会话再按账号清旧会话的顺序问题）。修复后确保 app 端登录返回的 token 立即可用于业务请求。该缺陷导致移动端全部用户无法登录使用，属 P0。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>调用 POST http://<REDACTED_PRIVATE_IP>:19080/app-api/auth/login，body {&quot;mobile&quot;:&quot;<REDACTED_PHONE>&quot;,&quot;password&quot;:&quot;&lt;正确密码&gt;&quot;}<br>→ HTTP 200 {&quot;code&quot;:0,&quot;data&quot;:{&quot;token&quot;:&quot;e3864f51706d...&quot;,&quot;channel&quot;:&quot;WECHAT_MINI&quot;}}</li><li>立即携带 X-Token: &lt;该token&gt; 请求 /app-api/wallet、/app-api/orders、/app-api/home<br>→ HTTP 401 {&quot;code&quot;:40101,&quot;msg&quot;:&quot;未登录或登录已过期&quot;}</li><li>同一 token 请求 /admin-api/canteens<br>→ HTTP 401 {&quot;code&quot;:40101}</li><li>对照组：用 /admin-api/auth/login 签发的 token 请求 /app-api/wallet<br>→ HTTP 200 {&quot;code&quot;:0}（admin token 可跨端访问，app 端 token 反而任何接口都不认）</li></ol><p>结果：</p><p>HTTP 200 {&quot;code&quot;:0,&quot;data&quot;:{&quot;token&quot;:&quot;e3864f51706d...&quot;,&quot;channel&quot;:&quot;WECHAT_MINI&quot;}}；HTTP 401 {&quot;code&quot;:40101,&quot;msg&quot;:&quot;未登录或登录已过期&quot;}；HTTP 401 {&quot;code&quot;:40101}；HTTP 200 {&quot;code&quot;:0}（admin token 可跨端访问，app 端 token 反而任何接口都不认）</p><p>期望：</p><p>排查 /app-api/auth/login 的会话签发/存储链路：疑似登录后单会话互踢逻辑把刚创建的新会话一并删除（先建会话再按账号清旧会话的顺序问题）。修复后确保 app 端登录返回的 token 立即可用于业务请求。该缺陷导致移动端全部用户无法登录使用，属 P0。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "PERF-02",
+    "title": "【AI】测试PC端——智慧食堂系统 钱包余额接口全量内联账户流水，响应946KB且随数据量线性膨胀拖垮写链路",
+    "device": "智慧食堂系统",
+    "seg": {
+      "步骤": "1. GET http://<REDACTED_PRIVATE_IP>:19080/app-api/wallet（携带有效 X-Token）\n→ HTTP 200，响应体 946353 字节，data.transactions 数组 6774 条全量返回\n2. 写链路压测（下单→取消→退款审核闭环）梯度 5/20/50 并发\n→ 5并发该接口P95=17ms、20并发P95=610ms、50并发avg=2115ms/P95=4000ms/max=9892ms\n3. 50并发档整体：QPS 由83.8不升反降至53.2，P95=3100ms，写事务被该查询卡死（拐点定位根因为此接口）",
+      "结果": "HTTP 200，响应体 946353 字节，data.transactions 数组 6774 条全量返回；5并发该接口P95=17ms、20并发P95=610ms、50并发avg=2115ms/P95=4000ms/max=9892ms",
+      "期望": "GET /app-api/wallet 只返回 balances+wallet 概要字段；流水改走独立分页接口（如 /app-api/wallet/transactions?page=&size=），服务端强制限制单页大小。修复后写链路拐点预计大幅右移。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>GET http://<REDACTED_PRIVATE_IP>:19080/app-api/wallet（携带有效 X-Token）<br>→ HTTP 200，响应体 946353 字节，data.transactions 数组 6774 条全量返回</li><li>写链路压测（下单→取消→退款审核闭环）梯度 5/20/50 并发<br>→ 5并发该接口P95=17ms、20并发P95=610ms、50并发avg=2115ms/P95=4000ms/max=9892ms</li><li>50并发档整体：QPS 由83.8不升反降至53.2，P95=3100ms，写事务被该查询卡死（拐点定位根因为此接口）</li></ol><p>结果：</p><p>HTTP 200，响应体 946353 字节，data.transactions 数组 6774 条全量返回；5并发该接口P95=17ms、20并发P95=610ms、50并发avg=2115ms/P95=4000ms/max=9892ms</p><p>期望：</p><p>GET /app-api/wallet 只返回 balances+wallet 概要字段；流水改走独立分页接口（如 /app-api/wallet/transactions?page=&amp;size=），服务端强制限制单页大小。修复后写链路拐点预计大幅右移。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "PERF-03",
+    "title": "【AI】测试PC端——智慧食堂系统 账户流水管理接口全量返回2.5MB无分页，数据量增长后存在性能风险",
+    "device": "智慧食堂系统",
+    "seg": {
+      "步骤": "1. GET http://<REDACTED_PRIVATE_IP>:19080/admin-api/account-transactions（携带有效 X-Token）\n→ HTTP 200，响应体 2495100 字节（2.5MB），全部流水一次性返回，无分页参数支持",
+      "结果": "HTTP 200，响应体 2495100 字节（2.5MB），全部流水一次性返回，无分页参数支持",
+      "期望": "为 /admin-api/account-transactions 增加分页与服务端过滤（时间范围/类型/客户），限制单次返回条数。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>GET http://<REDACTED_PRIVATE_IP>:19080/admin-api/account-transactions（携带有效 X-Token）<br>→ HTTP 200，响应体 2495100 字节（2.5MB），全部流水一次性返回，无分页参数支持</li></ol><p>结果：</p><p>HTTP 200，响应体 2495100 字节（2.5MB），全部流水一次性返回，无分页参数支持</p><p>期望：</p><p>为 /admin-api/account-transactions 增加分页与服务端过滤（时间范围/类型/客户），限制单次返回条数。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "PERF-04",
+    "title": "【AI】测试PC端——智慧食堂系统 写接口响应时间约为读接口20倍，疑似每个写操作同步落盘",
+    "device": "智慧食堂系统",
+    "seg": {
+      "步骤": "1. 读链路压测：400并发下订单列表/食堂列表等读接口 P95=12~14ms\n→ HTTP 200，QPS 510，零错误\n2. 写链路压测（下单/取消/退款审核）：50并发下三个写接口 P95≈260~270ms、max达2649~10438ms\n→ HTTP 200，QPS 53.2（同等并发下读链路为511）",
+      "结果": "HTTP 200，QPS 510，零错误；HTTP 200，QPS 53.2（同等并发下读链路为511）",
+      "期望": "前端代码注释表明写后落盘（write-after-persist）。高并发场景建议评估：异步持久化/批量刷盘/WAL，或至少将落盘操作移出请求关键路径。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>读链路压测：400并发下订单列表/食堂列表等读接口 P95=12~14ms<br>→ HTTP 200，QPS 510，零错误</li><li>写链路压测（下单/取消/退款审核）：50并发下三个写接口 P95≈260~270ms、max达2649~10438ms<br>→ HTTP 200，QPS 53.2（同等并发下读链路为511）</li></ol><p>结果：</p><p>HTTP 200，QPS 510，零错误；HTTP 200，QPS 53.2（同等并发下读链路为511）</p><p>期望：</p><p>前端代码注释表明写后落盘（write-after-persist）。高并发场景建议评估：异步持久化/批量刷盘/WAL，或至少将落盘操作移出请求关键路径。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "PERF-05",
+    "title": "【AI】测试PC端——智慧食堂系统 登录接口无验证码与频率限制，可被暴力撞库",
+    "device": "智慧食堂系统",
+    "seg": {
+      "步骤": "1. 压测期间以 400 并发连续调用 POST /admin-api/auth/login 尝试登录\n→ 400 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制、无失败锁定",
+      "结果": "400 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制、无失败锁定",
+      "期望": "生产环境登录接口增加频率限制、验证码（连续失败后触发）与账号失败锁定策略。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>压测期间以 400 并发连续调用 POST /admin-api/auth/login 尝试登录<br>→ 400 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制、无失败锁定</li></ol><p>结果：</p><p>400 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制、无失败锁定</p><p>期望：</p><p>生产环境登录接口增加频率限制、验证码（连续失败后触发）与账号失败锁定策略。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "PERF-06",
+    "title": "【AI】测试PC端——智慧食堂系统 取消订单生成待审核退款后钱包余额不即时回款，与用户预期存在偏差",
+    "device": "智慧食堂系统",
+    "seg": {
+      "步骤": "1. POST /app-api/orders 下单（实付10.80元，钱包扣减成功）\n→ HTTP 200 code=0\n2. POST /app-api/orders/{id}/cancel 取消订单\n→ HTTP 200 {\"code\":0,\"data\":{\"status\":\"PENDING\",\"refundId\":\"RF...\"}}\n3. 立即查询 GET /app-api/wallet\n→ 钱包余额不变（扣款未退回）；需管理端 /admin-api/refunds/{id}/approve 审核通过后才回款",
+      "结果": "HTTP 200 code=0；HTTP 200 {\"code\":0,\"data\":{\"status\":\"PENDING\",\"refundId\":\"RF...\"}}；钱包余额不变（扣款未退回）；需管理端 /admin-api/refunds/{id}/approve 审核通过后才回款",
+      "期望": "与产品确认取消订单是否应即时回款；若保持审核后回款机制，前端取消成功提示需明确告知「退款审核中，审核通过后到账」。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>POST /app-api/orders 下单（实付10.80元，钱包扣减成功）<br>→ HTTP 200 code=0</li><li>POST /app-api/orders/{id}/cancel 取消订单<br>→ HTTP 200 {&quot;code&quot;:0,&quot;data&quot;:{&quot;status&quot;:&quot;PENDING&quot;,&quot;refundId&quot;:&quot;RF...&quot;}}</li><li>立即查询 GET /app-api/wallet<br>→ 钱包余额不变（扣款未退回）；需管理端 /admin-api/refunds/{id}/approve 审核通过后才回款</li></ol><p>结果：</p><p>HTTP 200 code=0；HTTP 200 {&quot;code&quot;:0,&quot;data&quot;:{&quot;status&quot;:&quot;PENDING&quot;,&quot;refundId&quot;:&quot;RF...&quot;}}；钱包余额不变（扣款未退回）；需管理端 /admin-api/refunds/{id}/approve 审核通过后才回款</p><p>期望：</p><p>与产品确认取消订单是否应即时回款；若保持审核后回款机制，前端取消成功提示需明确告知「退款审核中，审核通过后到账」。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "PERF-07",
+    "title": "【AI】测试PC端——泛微数智化运营平台 静态脚本资源未启用压缩，renderer.js约300KB拖慢首屏加载",
+    "device": "泛微数智化运营平台",
+    "seg": {
+      "步骤": "1. GET http://<REDACTED_PRIVATE_IP>:8092/assets/renderer.js\n→ HTTP 200，响应体 305235 字节（约300KB），未启用 gzip/br 压缩\n2. 未登录场景压测 P95=91ms 明显高于登录后接口 P95=11ms，静态资源传输为主要延迟来源",
+      "结果": "HTTP 200，响应体 305235 字节（约300KB），未启用 gzip/br 压缩",
+      "期望": "对 /assets/ 下 JS/CSS 启用 gzip 或 br 压缩并配置缓存策略；内网影响有限，公网部署前建议处理。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>GET http://<REDACTED_PRIVATE_IP>:8092/assets/renderer.js<br>→ HTTP 200，响应体 305235 字节（约300KB），未启用 gzip/br 压缩</li><li>未登录场景压测 P95=91ms 明显高于登录后接口 P95=11ms，静态资源传输为主要延迟来源</li></ol><p>结果：</p><p>HTTP 200，响应体 305235 字节（约300KB），未启用 gzip/br 压缩</p><p>期望：</p><p>对 /assets/ 下 JS/CSS 启用 gzip 或 br 压缩并配置缓存策略；内网影响有限，公网部署前建议处理。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "PERF-08",
+    "title": "【AI】测试PC端——泛微数智化运营平台 登录接口无验证码与频率限制，可被暴力撞库",
+    "device": "泛微数智化运营平台",
+    "seg": {
+      "步骤": "1. 压测期间以 200 并发连续调用 POST /papi/passport/rest/login\n→ 200 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制",
+      "结果": "200 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制",
+      "期望": "登录接口增加频率限制与连续失败验证码/锁定策略。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>压测期间以 200 并发连续调用 POST /papi/passport/rest/login<br>→ 200 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制</li></ol><p>结果：</p><p>200 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制</p><p>期望：</p><p>登录接口增加频率限制与连续失败验证码/锁定策略。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

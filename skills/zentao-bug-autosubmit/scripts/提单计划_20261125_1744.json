@@ -1,0 +1,44 @@
+[
+  {
+    "no": "MD-01",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 业务逻辑（通过 1 / 风险 2 / 不适用 4）——写操作授权后补测",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "",
+      "结果": "",
+      "期望": "建议关键写接口加幂等控制 |"
+    },
+    "steps_html": "<p>期望：</p><p>建议关键写接口加幂等控制 |</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-02",
+    "title": "【AI】【高危】网络安全攻防——国产化智慧后勤系统 风险项定级（15 项，按危害排序）",
+    "severity_raw": "高危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 定级口径：高危=可直接导致系统失陷或核心数据泄露；中危=显著削弱防线/泄露敏感信息，需配合条件利用；低危=信息泄露或防护弱化，利用门槛高。",
+      "结果": "",
+      "期望": ""
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>定级口径：高危=可直接导致系统失陷或核心数据泄露；中危=显著削弱防线/泄露敏感信息，需配合条件利用；低危=信息泄露或防护弱化，利用门槛高。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

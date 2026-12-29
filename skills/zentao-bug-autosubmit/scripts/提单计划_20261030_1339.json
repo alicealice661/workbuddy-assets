@@ -1,0 +1,58 @@
+[
+  {
+    "no": "D-03",
+    "title": "【高危】网络安全攻防——数智转型系统 RabbitMQ 管理台历史弱口令可登录",
+    "device": "数智转型系统",
+    "seg": {
+      "步骤": "1. 先确认未认证访问被正常拦截（基线）\n   curl -s -o /dev/null -w \"%{http_code}\" http://<REDACTED_PRIVATE_IP>:15672/api/overview\n→ HTTP 401\n2. 使用历史账号 aiwwr 与历史口令访问同一接口\n   curl -s -u \"aiwwr:<历史口令>\" http://<REDACTED_PRIVATE_IP>:15672/api/overview\n→ HTTP 200，返回完整集群信息，含 management_version 3.9.22 及全部队列、交换机、连接清单\n3. Day3（10-29）发现、Day5（10-30）复验，两次均有效，跨 3 天零整改",
+      "结果": "HTTP 401；HTTP 200，返回完整集群信息，含 management_version 3.9.22 及全部队列、交换机、连接清单",
+      "期望": "1. 修改 aiwwr 口令为强口令，或直接删除该历史账号（推荐）；\n2. 15672 管理台限制来源 IP，仅运维网段可达；\n3. 管理台不与应用同网段暴露，或统一走跳板机访问。\n验收标准：curl -u \"aiwwr:<旧口令>\" http://<REDACTED_PRIVATE_IP>:15672/api/overview 返回 401。\n危害补充：该台可发布消息、清空队列，属可直接影响业务消息流的写权限风险，非只读。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>先确认未认证访问被正常拦截（基线）<br>curl -s -o /dev/null -w &quot;%{http_code}&quot; http://<REDACTED_PRIVATE_IP>:15672/api/overview<br>→ HTTP 401</li><li>使用历史账号 aiwwr 与历史口令访问同一接口<br>curl -s -u &quot;aiwwr:&lt;历史口令&gt;&quot; http://<REDACTED_PRIVATE_IP>:15672/api/overview<br>→ HTTP 200，返回完整集群信息，含 management_version 3.9.22 及全部队列、交换机、连接清单</li><li>Day3（10-29）发现、Day5（10-30）复验，两次均有效，跨 3 天零整改</li></ol><p>结果：</p><p>HTTP 401；HTTP 200，返回完整集群信息，含 management_version 3.9.22 及全部队列、交换机、连接清单</p><p>期望：</p><ol start=\"1\"><li>修改 aiwwr 口令为强口令，或直接删除该历史账号（推荐）；</li><li>15672 管理台限制来源 IP，仅运维网段可达；</li><li>管理台不与应用同网段暴露，或统一走跳板机访问。<br>验收标准：curl -u &quot;aiwwr:&lt;旧口令&gt;&quot; http://<REDACTED_PRIVATE_IP>:15672/api/overview 返回 401。<br>危害补充：该台可发布消息、清空队列，属可直接影响业务消息流的写权限风险，非只读。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json"
+  },
+  {
+    "no": "D-05+D-06",
+    "title": "【中危】网络安全攻防——三坤门户系统 接口响应体过度下发密码哈希与业务全字段",
+    "device": "三坤门户系统",
+    "seg": {
+      "步骤": "1. 使用低权账号 test1030（roleKey=common，仅 46 条业务权限）登录取得 Token\n2. 检查个人信息接口返回体\n   curl -s http://<REDACTED_PRIVATE_IP>:18081/api/getInfo -H \"Authorization: Bearer $TOKEN\"\n→ code=200，user 对象内含 password 字段，值为 BCrypt 哈希 $2a$10$...\n3. 检查个人资料接口\n   curl -s http://<REDACTED_PRIVATE_IP>:18081/api/system/user/profile -H \"Authorization: Bearer $TOKEN\"\n→ code=200，同样下发 password 字段\n4. 检查合同列表接口返回字段\n   curl -s http://<REDACTED_PRIVATE_IP>:18081/api/system/purchaseContract/list -H \"Authorization: Bearer $TOKEN\"\n→ code=200，返回 35 个字段，含 amount 金额、deposit 保证金、client 客户、content 合同内容、reminderEmail 提醒邮箱\n5. 对照同一对象的详情接口\n   curl -s http://<REDACTED_PRIVATE_IP>:18081/api/system/purchaseContract/16 -H \"Authorization: Bearer $TOKEN\"\n→ code=403，返回没有权限",
+      "结果": "code=200，user 对象内含 password 字段，值为 BCrypt 哈希 $2a$10$...；code=200，同样下发 password 字段；code=200，返回 35 个字段，含 amount 金额、deposit 保证金、client 客户、content 合同内容、reminderEmail 提醒邮箱；code=403，返回没有权限",
+      "期望": "本单含 2 个独立改动点，需各自验收通过后方可关闭：\n子项 1（password 下发）：password 字段加 @JsonIgnore，或在全局序列化配置统一剔除。该项目多处接口直接返回实体，逐个改必漏。\n子项 2（列表全字段）：列表接口改用 VO，只返回编号、名称、状态、日期；金额类字段单列权限控制。\n矛盾点说明：详情接口 /{id} 走独立权限码 :query 做了拦截，但列表接口把同样字段全量返回，详情层保护被列表架空。\n验收：① getInfo 与 profile 响应无 password 字段；② purchaseContract/list 字段数降至个位数，不含 amount、client、content、reminderEmail。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>使用低权账号 test1030（roleKey=common，仅 46 条业务权限）登录取得 Token</li><li>检查个人信息接口返回体<br>curl -s http://<REDACTED_PRIVATE_IP>:18081/api/getInfo -H &quot;Authorization: Bearer $TOKEN&quot;<br>→ code=200，user 对象内含 password 字段，值为 BCrypt 哈希 $2a$10$...</li><li>检查个人资料接口<br>curl -s http://<REDACTED_PRIVATE_IP>:18081/api/system/user/profile -H &quot;Authorization: Bearer $TOKEN&quot;<br>→ code=200，同样下发 password 字段</li><li>检查合同列表接口返回字段<br>curl -s http://<REDACTED_PRIVATE_IP>:18081/api/system/purchaseContract/list -H &quot;Authorization: Bearer $TOKEN&quot;<br>→ code=200，返回 35 个字段，含 amount 金额、deposit 保证金、client 客户、content 合同内容、reminderEmail 提醒邮箱</li><li>对照同一对象的详情接口<br>curl -s http://<REDACTED_PRIVATE_IP>:18081/api/system/purchaseContract/16 -H &quot;Authorization: Bearer $TOKEN&quot;<br>→ code=403，返回没有权限</li></ol><p>结果：</p><p>code=200，user 对象内含 password 字段，值为 BCrypt 哈希 $2a$10$...；code=200，同样下发 password 字段；code=200，返回 35 个字段，含 amount 金额、deposit 保证金、client 客户、content 合同内容、reminderEmail 提醒邮箱；code=403，返回没有权限</p><p>期望：</p><p>本单含 2 个独立改动点，需各自验收通过后方可关闭：</p><p>子项 1（password 下发）：password 字段加 @JsonIgnore，或在全局序列化配置统一剔除。该项目多处接口直接返回实体，逐个改必漏。</p><p>子项 2（列表全字段）：列表接口改用 VO，只返回编号、名称、状态、日期；金额类字段单列权限控制。</p><p>矛盾点说明：详情接口 /{id} 走独立权限码 :query 做了拦截，但列表接口把同样字段全量返回，详情层保护被列表架空。</p><p>验收：① getInfo 与 profile 响应无 password 字段；② purchaseContract/list 字段数降至个位数，不含 amount、client、content、reminderEmail。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json"
+  },
+  {
+    "no": "D-04+D-13",
+    "title": "【中危】网络安全攻防——三坤管理系统 未授权可达接口未收敛（字典整类放行 + 注册路由）",
+    "device": "三坤管理系统",
+    "seg": {
+      "步骤": "1. 不带任何 Token 访问字典数据接口\n   curl -s http://<REDACTED_PRIVATE_IP>:18080/api/system/dict/data/type/sys_normal_disable\n→ code=200，返回真实字典数据（正常/停用）\n2. 更换 dictType 重复验证 sys_user_sex、sys_show_hide、sys_yes_no\n→ 4/4 全部放行，均返回 code=200\n3. 对照同目标其他字典类接口 dict/type/list、dict/data/list、config/list、dept/list\n→ 全部返回 401\n4. 不带 Token 访问注册接口\n   curl -s -X POST http://<REDACTED_PRIVATE_IP>:18081/api/auth/register -H \"Content-Type: application/json\" -d '{\"username\":\"probe\",\"password\":\"x\"}'\n→ code=500，返回“当前系统没有开启注册功能！”，即已到达业务逻辑但功能已关闭\n5. 对 226:18082 与 151:18080 重复第 4 步，结果一致",
+      "结果": "code=200，返回真实字典数据（正常/停用）；4/4 全部放行，均返回 code=200；全部返回 401；code=500，返回“当前系统没有开启注册功能！”，即已到达业务逻辑但功能已关闭",
+      "期望": "本单含 2 个独立改动点。子项 2 的注册功能当前关闭、不可利用，并入本单仅因同属鉴权白名单整改，不代表定级提升。\n子项 1（字典接口）：把 dict/data/type 移出白名单；若登录页确需字典，限定到具体 dictType，不要按路径前缀整类放行。\n子项 2（注册接口）：关闭的注册功能应同时不注册该路由，或加 @PreAuthorize；至少把功能开关判断前置到验证码校验之前。\n排查提示：验证码不能为空不能作为功能可用的证据——验证码校验排在所有业务判断之前，穿透后返回的那句话才是真相，本项曾据此误判三天。\n验收：① 字典接口无 Token 返回 401；② /api/auth/register 返回 404 或 401。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>不带任何 Token 访问字典数据接口<br>curl -s http://<REDACTED_PRIVATE_IP>:18080/api/system/dict/data/type/sys_normal_disable<br>→ code=200，返回真实字典数据（正常/停用）</li><li>更换 dictType 重复验证 sys_user_sex、sys_show_hide、sys_yes_no<br>→ 4/4 全部放行，均返回 code=200</li><li>对照同目标其他字典类接口 dict/type/list、dict/data/list、config/list、dept/list<br>→ 全部返回 401</li><li>不带 Token 访问注册接口<br>curl -s -X POST http://<REDACTED_PRIVATE_IP>:18081/api/auth/register -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;username&quot;:&quot;probe&quot;,&quot;password&quot;:&quot;x&quot;}&#x27;<br>→ code=500，返回“当前系统没有开启注册功能！”，即已到达业务逻辑但功能已关闭</li><li>对 226:18082 与 151:18080 重复第 4 步，结果一致</li></ol><p>结果：</p><p>code=200，返回真实字典数据（正常/停用）；4/4 全部放行，均返回 code=200；全部返回 401；code=500，返回“当前系统没有开启注册功能！”，即已到达业务逻辑但功能已关闭</p><p>期望：</p><p>本单含 2 个独立改动点。子项 2 的注册功能当前关闭、不可利用，并入本单仅因同属鉴权白名单整改，不代表定级提升。</p><p>子项 1（字典接口）：把 dict/data/type 移出白名单；若登录页确需字典，限定到具体 dictType，不要按路径前缀整类放行。</p><p>子项 2（注册接口）：关闭的注册功能应同时不注册该路由，或加 @PreAuthorize；至少把功能开关判断前置到验证码校验之前。</p><p>排查提示：验证码不能为空不能作为功能可用的证据——验证码校验排在所有业务判断之前，穿透后返回的那句话才是真相，本项曾据此误判三天。</p><p>验收：① 字典接口无 Token 返回 401；② /api/auth/register 返回 404 或 401。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json"
+  },
+  {
+    "no": "D-07",
+    "title": "【中危】网络安全攻防——三坤管理系统 登录验证码可自动化穿透",
+    "device": "三坤管理系统",
+    "seg": {
+      "步骤": "1. 获取算术题验证码\n   curl -s http://<REDACTED_PRIVATE_IP>:18080/api/code\n→ code=200，返回 uuid 与算术题图片，答案空间仅 0-81\n2. 用同一 uuid，以固定错误口令逐个枚举答案提交登录\n   curl -s -X POST http://<REDACTED_PRIVATE_IP>:18080/api/auth/login -H \"Content-Type: application/json\" -d '{\"username\":\"admin\",\"password\":\"<错误口令>\",\"code\":\"<枚举值>\",\"uuid\":\"<uuid>\"}'\n→ 返回“验证码错误/已失效”表示未过验证码；返回“用户不存在/密码错误”表示已过验证码\n3. 循环执行并统计首次命中所需次数\n→ 151:18080 第 13 次、第 24 次命中（两次独立测试）；226:18081 第 1 次命中\n4. 151 已新增账号锁定（密码错 5 次锁 10 分钟），但锁定只统计密码错误，不统计验证码错误，本路径不受影响",
+      "结果": "code=200，返回 uuid 与算术题图片，答案空间仅 0-81；返回“验证码错误/已失效”表示未过验证码；返回“用户不存在/密码错误”表示已过验证码；151:18080 第 13 次、第 24 次命中（两次独立测试）；226:18081 第 1 次命中",
+      "期望": "1. 更换为图形、滑块或行为验证码。算术题答案空间仅 82 种，不具备防自动化能力。\n2. 验证码校验失败也计入锁定计数，与密码错误共享同一计数器（关键项，否则第 1 条无效）。\n3. 同 IP、同 uuid 增加取码频率限制与失败次数上限。\n复现提示：请求头不得带 Accept: application/json，否则 Spring 内容协商会让 /api/code 返回 404 No static resource code，看起来像接口不存在。\n验收：连续 100 次取码加枚举，应触发验证码错误次数超限或 IP 限速，而非始终返回密码错误。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>获取算术题验证码<br>curl -s http://<REDACTED_PRIVATE_IP>:18080/api/code<br>→ code=200，返回 uuid 与算术题图片，答案空间仅 0-81</li><li>用同一 uuid，以固定错误口令逐个枚举答案提交登录<br>curl -s -X POST http://<REDACTED_PRIVATE_IP>:18080/api/auth/login -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;username&quot;:&quot;admin&quot;,&quot;password&quot;:&quot;&lt;错误口令&gt;&quot;,&quot;code&quot;:&quot;&lt;枚举值&gt;&quot;,&quot;uuid&quot;:&quot;&lt;uuid&gt;&quot;}&#x27;<br>→ 返回“验证码错误/已失效”表示未过验证码；返回“用户不存在/密码错误”表示已过验证码</li><li>循环执行并统计首次命中所需次数<br>→ 151:18080 第 13 次、第 24 次命中（两次独立测试）；226:18081 第 1 次命中</li><li>151 已新增账号锁定（密码错 5 次锁 10 分钟），但锁定只统计密码错误，不统计验证码错误，本路径不受影响</li></ol><p>结果：</p><p>code=200，返回 uuid 与算术题图片，答案空间仅 0-81；返回“验证码错误/已失效”表示未过验证码；返回“用户不存在/密码错误”表示已过验证码；151:18080 第 13 次、第 24 次命中（两次独立测试）；226:18081 第 1 次命中</p><p>期望：</p><ol start=\"1\"><li>更换为图形、滑块或行为验证码。算术题答案空间仅 82 种，不具备防自动化能力。</li><li>验证码校验失败也计入锁定计数，与密码错误共享同一计数器（关键项，否则第 1 条无效）。</li><li>同 IP、同 uuid 增加取码频率限制与失败次数上限。<br>复现提示：请求头不得带 Accept: application/json，否则 Spring 内容协商会让 /api/code 返回 404 No static resource code，看起来像接口不存在。<br>验收：连续 100 次取码加枚举，应触发验证码错误次数超限或 IP 限速，而非始终返回密码错误。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json"
+  }
+]

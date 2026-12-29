@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img">
+  <title>apitestforge</title>
+  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="#0F766E"/>
+  <line x1="200" y1="140" x2="144" y2="256" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="144" y1="256" x2="200" y2="372" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="312" y1="140" x2="368" y2="256" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="368" y1="256" x2="312" y2="372" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="72" fill="#22C55E"/>
+  <line x1="224" y1="256" x2="248" y2="282" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="248" y1="282" x2="292" y2="230" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

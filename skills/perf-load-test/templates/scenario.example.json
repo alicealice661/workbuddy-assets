@@ -1,0 +1,43 @@
+{
+  "name": "数智系统-读接口基线",
+  "host": "http://<REDACTED_PRIVATE_IP>:18082",
+  "think_time": [0.3, 1.0],
+
+  "login": {
+    "path": "/api/auth/h5Login",
+    "method": "POST",
+    "json": {"loginName": "填账号", "password": "填密码"},
+    "token_json_path": "token",
+    "header": "Authorization",
+    "header_prefix": ""
+  },
+
+  "endpoints": [
+    {
+      "name": "员工列表",
+      "method": "GET",
+      "path": "/api/sk-oms-account/staff/list",
+      "weight": 5,
+      "query": {"pageNum": 1, "pageSize": 10},
+      "expect_status": [200],
+      "expect_json_key": "code"
+    },
+    {
+      "name": "药品订单列表",
+      "method": "GET",
+      "path": "/api/sk-oms-app/medicineOrder/list",
+      "weight": 3,
+      "query": {"pageNum": 1, "pageSize": 10},
+      "expect_status": [200],
+      "expect_json_key": "code"
+    }
+  ],
+
+  "stages": [
+    {"users": 5,  "spawn_rate": 1, "duration": "30s"},
+    {"users": 20, "spawn_rate": 2, "duration": "1m"},
+    {"users": 50, "spawn_rate": 2, "duration": "1m"}
+  ],
+
+  "gates": {"max_error_rate": 0.01, "max_p95_ms": 800}
+}

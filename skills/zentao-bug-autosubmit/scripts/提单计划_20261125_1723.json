@@ -1,0 +1,44 @@
+[
+  {
+    "no": "MD-01",
+    "title": "【AI】【中危】网络安全攻防——数智转型系统 匿名考试通道未鉴权：examId可枚举直接读取完整试卷与考生姓名",
+    "severity_raw": "中危",
+    "device": "数智转型系统",
+    "seg": {
+      "步骤": "1. 匿名（无任何 token）请求 GET /api/system/exam/take/paper/8。\n2. 匿名逐个扫描 GET /api/system/exam/take/paper/9~14。\n3. 在 18082 H5 端同路径匿名复测。\n4. 核对 exam 列表的 accessToken 防护设计与实际鉴权实现的差异。\n→ → 无任何 token 返回 200，下发完整试卷（duration、studentName、10 题完整题干与选项）\n→ → 8~14 连号 8/8 全部 200，考生姓名：梅一凡、王某、黄英杰、张庆亚、李帅杰等\n→ → 18082 H5 端同路径匿名可达（同后端）\n→ → exam 列表每场考试带 accessToken 不可猜令牌，但实现层顺序 examId 即可直达，accessToken 防护形同虚设，部分考试有效期配置到 2031 年。",
+      "结果": "→ 无任何 token 返回 200，下发完整试卷（duration、studentName、10 题完整题干与选项）；→ 8~14 连号 8/8 全部 200，考生姓名：梅一凡、王某、黄英杰、张庆亚、李帅杰等；→ 18082 H5 端同路径匿名可达（同后端）；→ exam 列表每场考试带 accessToken 不可猜令牌，但实现层顺序 examId 即可直达，accessToken 防护形同虚设，部分考试有效期配置到 2031 年。",
+      "期望": "建议: 匿名通道必须校验 accessToken 而非 examId，paper/{id} 与 process/{id} 收回鉴权，考生姓名等 PII 不进入试卷下发对象，考试链接有效期收敛，answer/save 与 submit 加防重放与频次限制"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>匿名（无任何 token）请求 GET /api/system/exam/take/paper/8。</li><li>匿名逐个扫描 GET /api/system/exam/take/paper/9~14。</li><li>在 18082 H5 端同路径匿名复测。</li><li>核对 exam 列表的 accessToken 防护设计与实际鉴权实现的差异。<br>→ → 无任何 token 返回 200，下发完整试卷（duration、studentName、10 题完整题干与选项）<br>→ → 8~14 连号 8/8 全部 200，考生姓名：梅一凡、王某、黄英杰、张庆亚、李帅杰等<br>→ → 18082 H5 端同路径匿名可达（同后端）<br>→ → exam 列表每场考试带 accessToken 不可猜令牌，但实现层顺序 examId 即可直达，accessToken 防护形同虚设，部分考试有效期配置到 2031 年。</li></ol><p>结果：</p><p>→ 无任何 token 返回 200，下发完整试卷（duration、studentName、10 题完整题干与选项）；→ 8~14 连号 8/8 全部 200，考生姓名：梅一凡、王某、黄英杰、张庆亚、李帅杰等；→ 18082 H5 端同路径匿名可达（同后端）；→ exam 列表每场考试带 accessToken 不可猜令牌，但实现层顺序 examId 即可直达，accessToken 防护形同虚设，部分考试有效期配置到 2031 年。</p><p>期望：</p><p>建议: 匿名通道必须校验 accessToken 而非 examId，paper/{id} 与 process/{id} 收回鉴权，考生姓名等 PII 不进入试卷下发对象，考试链接有效期收敛，answer/save 与 submit 加防重放与频次限制</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18081",
+    "target_via": "关键字·数智转型PC端",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-02",
+    "title": "【AI】【中危】网络安全攻防——getInfo与profile双端点下发用户密码哈希",
+    "severity_raw": "中危",
+    "device": "",
+    "seg": {
+      "步骤": "1. 使用登录账号请求 GET /api/system/user/getInfo。\n2. 使用同一账号请求 GET /api/system/user/profile。\n3. 检查响应对象中 password 字段的取值。\n4. 核对 profile 响应中的附加敏感字段下发情况。\n→ → getInfo 与 profile 返回的用户对象均包含 password 字段，值为 BCrypt 哈希（$2a$10$ 开头 60 字符）\n→ → profile 同时下发 loginIp、loginDate、pwdUpdateDate（密码自 2026-01-24 未轮换），avatar 硬编码内网文件服务地址 <REDACTED_PRIVATE_IP>:19000\n→ → 对照第八轮 159 仅单路径泄露，本站两路径全泄。",
+      "结果": "→ getInfo 与 profile 返回的用户对象均包含 password 字段，值为 BCrypt 哈希（$2a$10$ 开头 60 字符）；→ profile 同时下发 loginIp、loginDate、pwdUpdateDate（密码自 2026-01-24 未轮换），avatar 硬编码内网文件服务地址 <REDACTED_PRIVATE_IP>:19000；→ 对照第八轮 159 仅单路径泄露，本站两路径全泄。",
+      "期望": "建议: 序列化时置空 password 字段并按端裁剪下发对象，避免登录用户哈希外泄后被同网段嗅探离线爆破"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>使用登录账号请求 GET /api/system/user/getInfo。</li><li>使用同一账号请求 GET /api/system/user/profile。</li><li>检查响应对象中 password 字段的取值。</li><li>核对 profile 响应中的附加敏感字段下发情况。<br>→ → getInfo 与 profile 返回的用户对象均包含 password 字段，值为 BCrypt 哈希（$2a$10$ 开头 60 字符）<br>→ → profile 同时下发 loginIp、loginDate、pwdUpdateDate（密码自 2026-01-24 未轮换），avatar 硬编码内网文件服务地址 <REDACTED_PRIVATE_IP>:19000<br>→ → 对照第八轮 159 仅单路径泄露，本站两路径全泄。</li></ol><p>结果：</p><p>→ getInfo 与 profile 返回的用户对象均包含 password 字段，值为 BCrypt 哈希（$2a$10$ 开头 60 字符）；→ profile 同时下发 loginIp、loginDate、pwdUpdateDate（密码自 2026-01-24 未轮换），avatar 硬编码内网文件服务地址 <REDACTED_PRIVATE_IP>:19000；→ 对照第八轮 159 仅单路径泄露，本站两路径全泄。</p><p>期望：</p><p>建议: 序列化时置空 password 字段并按端裁剪下发对象，避免登录用户哈希外泄后被同网段嗅探离线爆破</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:19000",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

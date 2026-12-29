@@ -1,0 +1,16 @@
+{
+  "display_name": "浏览器自动化",
+  "display_name_en": "Browser Automation",
+  "description_zh": "调用本地默认浏览器自动执行网页任务，复用现有登录态、支持并行批量与失败重试",
+  "description_en": "Automate web tasks via the local default browser (Chrome/Edge) with reusable login state, parallel batch execution, and failure retry",
+  "examples_zh": [
+    "用浏览器打开百度搜索关键词并截图保存结果",
+    "登录公司后台，批量导出本月所有报表",
+    "同时抓取 10 个已登录页面的标题，5 路并发"
+  ],
+  "examples_en": [
+    "Open Baidu, search for a keyword, and save a screenshot of the results",
+    "Log into the company admin dashboard and batch-export all reports for this month",
+    "Fetch titles from 10 logged-in pages with 5-way concurrency"
+  ]
+}

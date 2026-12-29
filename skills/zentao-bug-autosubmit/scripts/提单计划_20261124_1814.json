@@ -1,0 +1,23 @@
+[
+  {
+    "no": "PERF-08",
+    "title": "【AI】测试PC端——泛微数智化运营平台 门户登录接口无验证码与频率限制，可被暴力撞库",
+    "severity_raw": "低",
+    "device": "泛微数智化运营平台",
+    "seg": {
+      "步骤": "1. 压测期间以 200 并发连续调用 POST /papi/passport/rest/login\n→ 200 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制",
+      "结果": "200 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制",
+      "期望": "登录接口增加频率限制与连续失败验证码/锁定策略。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>压测期间以 200 并发连续调用 POST /papi/passport/rest/login<br>→ 200 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制</li></ol><p>结果：</p><p>200 次登录全部成功（HTTP 200 code=0），无验证码、无频率限制</p><p>期望：</p><p>登录接口增加频率限制与连续失败验证码/锁定策略。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

@@ -1,0 +1,114 @@
+{
+  "name": "食堂订单落库核对",
+  "base_url": "http://<REDACTED_PRIVATE_IP>:18082",
+  "request_timeout_s": 20,
+  "auth": {
+    "type": "login",
+    "path": "/api/auth/h5Login",
+    "method": "POST",
+    "json_file": "C:/tmp/h5/creds.json",
+    "token_path": "data.token",
+    "prefix": "Bearer "
+  },
+  "db": {
+    "driver": "mysql",
+    "host": "<REDACTED_PRIVATE_IP>",
+    "port": 3306,
+    "user": "readonly_qa",
+    "password_env": "QA_DB_PASSWORD",
+    "database": "sk_oms_canteen",
+    "timeout_s": 5
+  },
+  "reset_between_checks": false,
+  "checks": [
+    {
+      "id": "CHK-001",
+      "title": "创建订单后订单表落库，状态与金额与响应一致",
+      "module": "食堂点餐",
+      "priority": "P0",
+      "request": {
+        "method": "POST",
+        "path": "/api/canteen/order/create",
+        "json": { "dishId": "D1001", "qty": 2, "mealType": "LUNCH" },
+        "capture": { "orderId": "data.id" }
+      },
+      "assert": [
+        {
+          "type": "row_exists",
+          "label": "订单行存在",
+          "sql": "SELECT id, status, amount FROM t_canteen_order WHERE id = :orderId",
+          "params": { "orderId": "${capture.orderId}" }
+        },
+        {
+          "type": "field_equals",
+          "label": "初始状态为待支付",
+          "sql": "SELECT status FROM t_canteen_order WHERE id = :orderId",
+          "params": { "orderId": "${capture.orderId}" },
+          "column": "status",
+          "expect": "UNPAID"
+        },
+        {
+          "type": "field_equals",
+          "label": "落库金额与响应金额一致（防分/元单位错）",
+          "sql": "SELECT amount FROM t_canteen_order WHERE id = :orderId",
+          "params": { "orderId": "${capture.orderId}" },
+          "column": "amount",
+          "expect": "${resp.data.amount}"
+        },
+        {
+          "type": "field_not_null",
+          "label": "下单人不能为空",
+          "sql": "SELECT user_id FROM t_canteen_order WHERE id = :orderId",
+          "params": { "orderId": "${capture.orderId}" },
+          "column": "user_id"
+        }
+      ]
+    },
+    {
+      "id": "CHK-002",
+      "title": "列表分页 total 与库内实际行数一致",
+      "module": "食堂点餐",
+      "priority": "P1",
+      "request": {
+        "method": "GET",
+        "path": "/api/canteen/order/page",
+        "params": { "pageNo": 1, "pageSize": 10, "status": "UNPAID" }
+      },
+      "assert": [
+        {
+          "type": "count_match",
+          "label": "total 与库内计数一致",
+          "sql": "SELECT COUNT(*) FROM t_canteen_order WHERE status = 'UNPAID' AND deleted = 0",
+          "response_path": "data.total"
+        }
+      ]
+    },
+    {
+      "id": "CHK-003",
+      "title": "取消订单后状态流转且未物理删除",
+      "module": "食堂点餐",
+      "priority": "P1",
+      "request": {
+        "method": "POST",
+        "path": "/api/canteen/order/cancel",
+        "json": { "orderId": "${capture.orderId}" }
+      },
+      "assert": [
+        {
+          "type": "field_equals",
+          "label": "状态变为已取消",
+          "sql": "SELECT status FROM t_canteen_order WHERE id = :orderId",
+          "params": { "orderId": "${capture.orderId}" },
+          "column": "status",
+          "expect": "CANCELED"
+        },
+        {
+          "type": "row_exists",
+          "label": "未物理删除（软删方案下应仍能查到该行）",
+          "sql": "SELECT id FROM t_canteen_order WHERE id = :orderId",
+          "params": { "orderId": "${capture.orderId}" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "base_url": "http://<REDACTED_PRIVATE_IP>:18082",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "auth": {
+    "header": "Authorization",
+    "prefix": "Bearer "
+  },
+  "sensitive_keys": ["password", "idCard", "phone", "token", "secret", "accessKey"],
+  "accounts": {
+    "anon": { "desc": "未登录匿名，仅作对照，不要填 login" },
+    "userA": {
+      "desc": "普通账号 A（资源所有者）",
+      "role": "user",
+      "login": {
+        "method": "POST",
+        "path": "/api/auth/h5Login",
+        "json": { "username": "FILL_ME", "password": "FILL_ME" },
+        "token_path": "data.token",
+        "id_path": "data.userId"
+      }
+    },
+    "userB": {
+      "desc": "普通账号 B（越权方，与 A 同角色、不同部门/人）",
+      "role": "user",
+      "login": {
+        "method": "POST",
+        "path": "/api/auth/h5Login",
+        "json": { "username": "FILL_ME_B", "password": "FILL_ME_B" },
+        "token_path": "data.token",
+        "id_path": "data.userId"
+      }
+    },
+    "admin": {
+      "desc": "管理员（做管理接口基线用）",
+      "role": "admin",
+      "login": {
+        "method": "POST",
+        "path": "/api/auth/h5Login",
+        "json": { "username": "FILL_ME_ADMIN", "password": "FILL_ME_ADMIN" },
+        "token_path": "data.token",
+        "id_path": "data.userId"
+      }
+    }
+  }
+}

@@ -1,0 +1,317 @@
+[
+  {
+    "no": "F-01",
+    "title": "【严重】网络安全攻防——智慧后勤系统 API 认证拦截器白名单配置遗漏：11 条 GET 无 Authorization 可读业务数据，3 条 POST 直接进入控制器",
+    "severity_raw": "严重",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18080/api/canteen/canteenInfo/*、/api/app/canteenHealth/*、/api/workflow/warm-flow*、POST /api/canteen/canteenInfo、/api/workflow/warm-flow/save-json、/api/app/uvp/getVideo\n2. 说明：2011 条前端静态 API 路径中绝大多数无 Authorization 返回 401，但 11 条 GET 路径无令牌即返回业务数据或进入控制器（含食堂信息 total=19、明文营养指标、工作流处理器与表单/待办接口）；3 条 POST 写/查询接口带畸形 JSON 无令牌直接进入 Jackson 解析，对照 POST /api/system/user 同样载荷返回 401。认证层放行后 Spring MVC 才执行 @RequestBody 反序列化，构成认证绕过铁证。系统存在 RBAC（/api/elasticsearch/esBizPaymentLog/listPayment 返回 403）。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（写数据持久化影响为待验证假设）\n→ curl/Python 与 Yakit yak.exe 双工具独立复现\n→ 200 {\"total\":19,\"rows\":\"<SM4密文>\"}\n→ 200 Jackson JsonParseException（非 401）\n→ {\"code\":401,\"msg\":\"令牌不能为空\"}",
+      "结果": "curl/Python 与 Yakit yak.exe 双工具独立复现；200 {\"total\":19,\"rows\":\"<SM4密文>\"}；200 Jackson JsonParseException（非 401）；{\"code\":401,\"msg\":\"令牌不能为空\"}",
+      "期望": "【解决方法】\n1. 网关改为「默认全量鉴权 + 极简白名单」：仅放行 POST /api/auth/login、POST /api/auth/iscLogin、POST /api/auth/refresh、GET /api/code 与前端静态资源，移除 /api/canteen/**、/api/app/**、/api/workflow/** 等一切通配放行。\n2. Spring Cloud Gateway 全局过滤器范式：PUBLIC 白名单精确匹配 method + path；其余请求校验 Authorization: Bearer，缺失或无效一律 401 {\"code\":401,\"msg\":\"令牌不能为空\"}。\n3. 后端 Spring Security 兜底：anyRequest().authenticated()，并补方法级 @PreAuthorize 与租户/机构数据归属校验；@RestControllerAdvice 统一脱敏 Jackson/SQL 异常，禁止无认证请求进入 @RequestBody 反序列化。\n4. 验收：11 条 GET 与 3 条 POST 无 Authorization 一律 401/403，畸形 JSON 应先被 401 拦截而非返回 JsonParseException；将 2011 条前端 API 清单纳入 CI 无凭据回归。写接口合法 JSON 是否持久化需在授权测试环境单独核验，不得仅凭畸形 JSON 返回 401 即宣称完整性无风险。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18080/api/canteen/canteenInfo/*、/api/app/canteenHealth/*、/api/workflow/warm-flow*、POST /api/canteen/canteenInfo、/api/workflow/warm-flow/save-json、/api/app/uvp/getVideo</li><li>说明：2011 条前端静态 API 路径中绝大多数无 Authorization 返回 401，但 11 条 GET 路径无令牌即返回业务数据或进入控制器（含食堂信息 total=19、明文营养指标、工作流处理器与表单/待办接口）；3 条 POST 写/查询接口带畸形 JSON 无令牌直接进入 Jackson 解析，对照 POST /api/system/user 同样载荷返回 401。认证层放行后 Spring MVC 才执行 @RequestBody 反序列化，构成认证绕过铁证。系统存在 RBAC（/api/elasticsearch/esBizPaymentLog/listPayment 返回 403）。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（写数据持久化影响为待验证假设）<br>→ curl/Python 与 Yakit yak.exe 双工具独立复现<br>→ 200 {&quot;total&quot;:19,&quot;rows&quot;:&quot;&lt;SM4密文&gt;&quot;}<br>→ 200 Jackson JsonParseException（非 401）<br>→ {&quot;code&quot;:401,&quot;msg&quot;:&quot;令牌不能为空&quot;}</li></ol><p>结果：</p><p>curl/Python 与 Yakit yak.exe 双工具独立复现；200 {&quot;total&quot;:19,&quot;rows&quot;:&quot;&lt;SM4密文&gt;&quot;}；200 Jackson JsonParseException（非 401）；{&quot;code&quot;:401,&quot;msg&quot;:&quot;令牌不能为空&quot;}</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>网关改为「默认全量鉴权 + 极简白名单」：仅放行 POST /api/auth/login、POST /api/auth/iscLogin、POST /api/auth/refresh、GET /api/code 与前端静态资源，移除 /api/canteen/**、/api/app/**、/api/workflow/** 等一切通配放行。</li><li>Spring Cloud Gateway 全局过滤器范式：PUBLIC 白名单精确匹配 method + path；其余请求校验 Authorization: Bearer，缺失或无效一律 401 {&quot;code&quot;:401,&quot;msg&quot;:&quot;令牌不能为空&quot;}。</li><li>后端 Spring Security 兜底：anyRequest().authenticated()，并补方法级 @PreAuthorize 与租户/机构数据归属校验；@RestControllerAdvice 统一脱敏 Jackson/SQL 异常，禁止无认证请求进入 @RequestBody 反序列化。</li><li>验收：11 条 GET 与 3 条 POST 无 Authorization 一律 401/403，畸形 JSON 应先被 401 拦截而非返回 JsonParseException；将 2011 条前端 API 清单纳入 CI 无凭据回归。写接口合法 JSON 是否持久化需在授权测试环境单独核验，不得仅凭畸形 JSON 返回 401 即宣称完整性无风险。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "F-02",
+    "title": "【高危】网络安全攻防——智慧后勤系统 前端静态 JS 明文硬编码第三方服务凭据与内网拓扑泄露",
+    "severity_raw": "高",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18080/static/js/chunk-3dda45e4.23630292.js、/static/js/app.b4edd11a.js、/static/js/chunk-4c8c896b.js\n2. 说明：带哈希主 chunk 明文包含 VUE_APP_ENV:\"staging\"、VUE_APP_VIDEO_APPKEY、VUE_APP_VIDEO_SECRET（已脱敏）与视频服务内网地址；app.b4edd11a.js 模块 0033 以 base64 分段混淆 SGMap 地图 key/secret，atob 解码即可还原，多个组件调用 SGMap.tokenTask.login；另泄露 <REDACTED_PRIVATE_IP>:18080、<REDACTED_PRIVATE_IP>:18016、<REDACTED_PRIVATE_IP> 等内网地址。F-02 成因由 N-03 的 staging 产物闭环。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（第三方服务侧权限范围与有效性未验证）\n→ curl 与 Yakit 独立复现\n→ GET /static/js/chunk-3dda45e4.23630292.js（654,925 B）原文含明文环境变量\n→ 无哈希简写 /static/js/chunk-3dda45e4.js 返回 SPA index.html，IOC 须用带哈希通配",
+      "结果": "curl 与 Yakit 独立复现；GET /static/js/chunk-3dda45e4.23630292.js（654,925 B）原文含明文环境变量；无哈希简写 /static/js/chunk-3dda45e4.js 返回 SPA index.html，IOC 须用带哈希通配",
+      "期望": "【解决方法】\n1. 立即轮换并吊销已暴露的视频平台 AppKey/Secret 与 SGMap key/secret，旧密钥设为失效；删除静态文件或清缓存不能替代轮换。\n2. 新密钥仅由服务端持有（配置中心/KMS/环境变量），第三方调用统一经后端代理；确需前端直连时改为后端签发短有效期、绑定来源与资源 ID 的临时票据。\n3. 生产构建关闭 sourcemap（productionSourceMap=false / sourcemap: false），启用 Tree-shaking 与混淆作为辅助，不以混淆替代密钥保护；清理历史发布包中的明文凭据。\n4. CI 增加密钥正则扫描卡点，出口代理侧对旧密钥 ID 加盐哈希指纹告警（W-03/W-06）。\n5. 验收：新构建产物 grep -RInE '(appKey|appSecret|accessKey|secretKey|password)\\s*[:=]' dist/static/js/ 为 0 命中；旧密钥在服务商侧验证鉴权失败。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18080/static/js/chunk-3dda45e4.23630292.js、/static/js/app.b4edd11a.js、/static/js/chunk-4c8c896b.js</li><li>说明：带哈希主 chunk 明文包含 VUE_APP_ENV:&quot;staging&quot;、VUE_APP_VIDEO_APPKEY、VUE_APP_VIDEO_SECRET（已脱敏）与视频服务内网地址；app.b4edd11a.js 模块 0033 以 base64 分段混淆 SGMap 地图 key/secret，atob 解码即可还原，多个组件调用 SGMap.tokenTask.login；另泄露 <REDACTED_PRIVATE_IP>:18080、<REDACTED_PRIVATE_IP>:18016、<REDACTED_PRIVATE_IP> 等内网地址。F-02 成因由 N-03 的 staging 产物闭环。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（第三方服务侧权限范围与有效性未验证）<br>→ curl 与 Yakit 独立复现<br>→ GET /static/js/chunk-3dda45e4.23630292.js（654,925 B）原文含明文环境变量<br>→ 无哈希简写 /static/js/chunk-3dda45e4.js 返回 SPA index.html，IOC 须用带哈希通配</li></ol><p>结果：</p><p>curl 与 Yakit 独立复现；GET /static/js/chunk-3dda45e4.23630292.js（654,925 B）原文含明文环境变量；无哈希简写 /static/js/chunk-3dda45e4.js 返回 SPA index.html，IOC 须用带哈希通配</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>立即轮换并吊销已暴露的视频平台 AppKey/Secret 与 SGMap key/secret，旧密钥设为失效；删除静态文件或清缓存不能替代轮换。</li><li>新密钥仅由服务端持有（配置中心/KMS/环境变量），第三方调用统一经后端代理；确需前端直连时改为后端签发短有效期、绑定来源与资源 ID 的临时票据。</li><li>生产构建关闭 sourcemap（productionSourceMap=false / sourcemap: false），启用 Tree-shaking 与混淆作为辅助，不以混淆替代密钥保护；清理历史发布包中的明文凭据。</li><li>CI 增加密钥正则扫描卡点，出口代理侧对旧密钥 ID 加盐哈希指纹告警（W-03/W-06）。</li><li>验收：新构建产物 grep -RInE &#x27;(appKey|appSecret|accessKey|secretKey|password)\\s*[:=]&#x27; dist/static/js/ 为 0 命中；旧密钥在服务商侧验证鉴权失败。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "F-03",
+    "title": "【中危】网络安全攻防——智慧后勤系统 18081 端口 nginx autoindex 开启 + BIM viewToken.json 无认证暴露",
+    "severity_raw": "中",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18081/ 与 /ed6f38458c1f4be2afe374569c5687bc/viewToken.json、index.html\n2. 说明：18081 根路径返回 Index of / 目录列表；无认证 viewToken.json（12675 B）泄露 BIM 模型 ID/databag ID 与 100+ 建筑构件/监控设备文件名。第二轮实测子目录 index.html 明确 BimfaceEnvOption.Local + BimfaceLoaderConfig.path='./viewToken.json'，证实该文件被无认证 BIM viewer 直接加载，构成完整无认证 BIM 模型加载链。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（Bimface token 能否换取模型文件为待验证假设；无认证加载链已闭环）\n→ curl 与 Nikto [750500] Directory indexing、[000327] /./ 复核\n→ viewToken.json 12675 B\n→ 18081 index.html 引用 viewToken.json（N-05）",
+      "结果": "curl 与 Nikto [750500] Directory indexing、[000327] /./ 复核；viewToken.json 12675 B；18081 index.html 引用 viewToken.json（N-05）",
+      "期望": "【解决方法】\n1. 18081 nginx server 块设置 autoindex off; server_tokens off; location / { try_files $uri $uri/ =404; }。\n2. 拒绝静态敏感文件匿名访问：location ~* ^/viewToken\\.json$ { return 403; }，并对 databag、/map/*.json 等实测目录加 location 拒绝或 auth_request 接入网关鉴权。\n3. 如业务确需匿名预览 BIM，改由后端在校验登录态与项目归属后下发短期、单次、绑定模型 ID 的临时票据，禁止 viewToken.json 静态直出。\n4. 验收：curl -s -I http://<REDACTED_PRIVATE_IP>:18081/ 不出现 Index of /；viewToken.json 与 databag 资源匿名请求返回 401/403。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18081/ 与 /ed6f38458c1f4be2afe374569c5687bc/viewToken.json、index.html</li><li>说明：18081 根路径返回 Index of / 目录列表；无认证 viewToken.json（12675 B）泄露 BIM 模型 ID/databag ID 与 100+ 建筑构件/监控设备文件名。第二轮实测子目录 index.html 明确 BimfaceEnvOption.Local + BimfaceLoaderConfig.path=&#x27;./viewToken.json&#x27;，证实该文件被无认证 BIM viewer 直接加载，构成完整无认证 BIM 模型加载链。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（Bimface token 能否换取模型文件为待验证假设；无认证加载链已闭环）<br>→ curl 与 Nikto [750500] Directory indexing、[000327] /./ 复核<br>→ viewToken.json 12675 B<br>→ 18081 index.html 引用 viewToken.json（N-05）</li></ol><p>结果：</p><p>curl 与 Nikto [750500] Directory indexing、[000327] /./ 复核；viewToken.json 12675 B；18081 index.html 引用 viewToken.json（N-05）</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>18081 nginx server 块设置 autoindex off; server_tokens off; location / { try_files $uri $uri/ =404; }。</li><li>拒绝静态敏感文件匿名访问：location ~* ^/viewToken\\.json$ { return 403; }，并对 databag、/map/*.json 等实测目录加 location 拒绝或 auth_request 接入网关鉴权。</li><li>如业务确需匿名预览 BIM，改由后端在校验登录态与项目归属后下发短期、单次、绑定模型 ID 的临时票据，禁止 viewToken.json 静态直出。</li><li>验收：curl -s -I http://<REDACTED_PRIVATE_IP>:18081/ 不出现 Index of /；viewToken.json 与 databag 资源匿名请求返回 401/403。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "F-04",
+    "title": "【中危】网络安全攻防——智慧后勤系统 验证码全局关闭 + 登录响应差异导致用户名枚举（账户锁定机制有效）",
+    "severity_raw": "中",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18080/api/code、POST /api/auth/login\n2. 说明：GET /api/code 返回 captchaEnabled:false；登录响应对不存在用户返回「登录用户：xxx 不存在」，对 admin 错误密码返回「密码输入错误5次，帐户锁定10分钟」，形成用户名枚举 oracle。账户锁定机制有效（admin 5 次错误触发 10 分钟锁定），登录点 SQLi/XSS/SSTI/CMDi 无害探测均被拦截，暴力破解未成功。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实\n→ captchaEnabled:false\n→ POST /api/auth/login 响应差异与 5 次锁定提示\n→ 注入探测均返回「用户密码不在指定范围」\n→ 测试副作用：admin 锁定约至 11:47+08:00",
+      "结果": "captchaEnabled:false；POST /api/auth/login 响应差异与 5 次锁定提示；注入探测均返回「用户密码不在指定范围」；测试副作用：admin 锁定约至 11:47+08:00",
+      "期望": "【解决方法】\n1. 生产环境强制 captchaEnabled=true，验证码由服务端生成、一次性、带过期时间且校验后立即失效，建议使用行为/滑块验证。\n2. 统一登录失败提示为「用户名或密码错误」，锁定提示也不区分账号是否存在，消除响应差异导致的枚举。\n3. 按 IP + 账号双维度限流（如单 IP 每分钟不超过 10 次登录请求）、失败指数退避，并对失败峰值告警（W-04：5min 同 IP「不存在」≥5 或不同 loginName ≥3）。\n4. 验收：不存在的用户名与错误密码返回一致文案；连续失败时不泄露账号存在性；验证码关闭时不得允许提交登录。复测口令类问题错误次数控制在 4 组以内以避免触发「5 次失败锁定 10 分钟」。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18080/api/code、POST /api/auth/login</li><li>说明：GET /api/code 返回 captchaEnabled:false；登录响应对不存在用户返回「登录用户：xxx 不存在」，对 admin 错误密码返回「密码输入错误5次，帐户锁定10分钟」，形成用户名枚举 oracle。账户锁定机制有效（admin 5 次错误触发 10 分钟锁定），登录点 SQLi/XSS/SSTI/CMDi 无害探测均被拦截，暴力破解未成功。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实<br>→ captchaEnabled:false<br>→ POST /api/auth/login 响应差异与 5 次锁定提示<br>→ 注入探测均返回「用户密码不在指定范围」<br>→ 测试副作用：admin 锁定约至 11:47+08:00</li></ol><p>结果：</p><p>captchaEnabled:false；POST /api/auth/login 响应差异与 5 次锁定提示；注入探测均返回「用户密码不在指定范围」；测试副作用：admin 锁定约至 11:47+08:00</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>生产环境强制 captchaEnabled=true，验证码由服务端生成、一次性、带过期时间且校验后立即失效，建议使用行为/滑块验证。</li><li>统一登录失败提示为「用户名或密码错误」，锁定提示也不区分账号是否存在，消除响应差异导致的枚举。</li><li>按 IP + 账号双维度限流（如单 IP 每分钟不超过 10 次登录请求）、失败指数退避，并对失败峰值告警（W-04：5min 同 IP「不存在」≥5 或不同 loginName ≥3）。</li><li>验收：不存在的用户名与错误密码返回一致文案；连续失败时不泄露账号存在性；验证码关闭时不得允许提交登录。复测口令类问题错误次数控制在 4 组以内以避免触发「5 次失败锁定 10 分钟」。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "F-05",
+    "title": "【中危】网络安全攻防——智慧后勤系统 未授权接口回显详细 MyBatis/SQL 异常、库表名与内部部署路径",
+    "severity_raw": "中",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18080/api/workflow/warm-flow/form-content/1\n2. 说明：未带 Authorization 访问该接口返回 200 及完整数据库异常，泄露数据库名 eibs、flow_form 表名与字段清单、完整 select SQL、/usr/local/apps/eibs-modules-workflow.jar 部署路径与 FlowFormMapper.xml 路径；3 条 POST 写接口亦回显 Jackson 异常栈。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（SQL 使用 ? 占位，无 SQLi 证据）\n→ 200 \"Table 'eibs.flow_form' doesn't exist\"、jar:file:/usr/local/apps/eibs-modules-workflow.jar!...FlowFormMapper.xml 与完整 SQL",
+      "结果": "200 \"Table 'eibs.flow_form' doesn't exist\"、jar:file:/usr/local/apps/eibs-modules-workflow.jar!...FlowFormMapper.xml 与完整 SQL",
+      "期望": "【解决方法】\n1. 增加全局 @RestControllerAdvice 统一异常处理，生产环境只返回固定错误码与 traceId，禁止输出 SQLSyntaxErrorException、表名字段（如 eibs.flow_form）、jar 部署路径与堆栈。\n2. 收敛 MyBatis/SQL 异常日志到服务端并记录 traceId，前端仅展示脱敏后的通用错误提示；W-07 对异常类名、库表名与路径外泄告警。\n3. 验收：触发异常参数时响应体不含异常类名、SQL 片段、库表名与服务器路径；日志可通过 traceId 定位完整堆栈。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18080/api/workflow/warm-flow/form-content/1</li><li>说明：未带 Authorization 访问该接口返回 200 及完整数据库异常，泄露数据库名 eibs、flow_form 表名与字段清单、完整 select SQL、/usr/local/apps/eibs-modules-workflow.jar 部署路径与 FlowFormMapper.xml 路径；3 条 POST 写接口亦回显 Jackson 异常栈。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（SQL 使用 ? 占位，无 SQLi 证据）<br>→ 200 &quot;Table &#x27;eibs.flow_form&#x27; doesn&#x27;t exist&quot;、jar:file:/usr/local/apps/eibs-modules-workflow.jar!...FlowFormMapper.xml 与完整 SQL</li></ol><p>结果：</p><p>200 &quot;Table &#x27;eibs.flow_form&#x27; doesn&#x27;t exist&quot;、jar:file:/usr/local/apps/eibs-modules-workflow.jar!...FlowFormMapper.xml 与完整 SQL</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>增加全局 @RestControllerAdvice 统一异常处理，生产环境只返回固定错误码与 traceId，禁止输出 SQLSyntaxErrorException、表名字段（如 eibs.flow_form）、jar 部署路径与堆栈。</li><li>收敛 MyBatis/SQL 异常日志到服务端并记录 traceId，前端仅展示脱敏后的通用错误提示；W-07 对异常类名、库表名与路径外泄告警。</li><li>验收：触发异常参数时响应体不含异常类名、SQL 片段、库表名与服务器路径；日志可通过 traceId 定位完整堆栈。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "F-06",
+    "title": "【中危】网络安全攻防——智慧后勤系统 Bearer 令牌经 URL 查询参数传递、全站明文 HTTP/WS",
+    "severity_raw": "中",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18080/ 工作流设计器、ws://<REDACTED_PRIVATE_IP>:18011/system/websocket/、7 个 HTTP 端口\n2. 说明：工作流设计器以查询参数 ?...&Authorization=Bearer <token> 拼接 URL；配合 warm-flow-ui/token-name 返回 [\"Authorization\"] 形成语义闭环。全站为明文 HTTP/WS，443/8443 filtered，所有 HTTP 端口无 TLS。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（令牌实际落入日志/Referer 为推断；第二轮确认 443/8443 filtered、7 端口全无 TLS）\n→ 前端源码与 F-01 token-name 响应\n→ 第二轮 nmap/sslscan：443/8443 filtered，18080/18081/18011/18012/18020/18033/18053 均无证书（E-03）",
+      "结果": "前端源码与 F-01 token-name 响应；第二轮 nmap/sslscan：443/8443 filtered，18080/18081/18011/18012/18020/18033/18053 均无证书（E-03）",
+      "期望": "【解决方法】\n1. 令牌仅经 Authorization: Bearer 请求头传递，删除 URL 查询串中的 token 参数；网关与 Nginx access 日志在入库前对 Bearer/Basic/JSESSIONID/X-ENCDATA/表单 body 全量脱敏（W-05）。\n2. 全站启用 TLS：开放 443/8443、配置有效证书、HTTP 301 跳转 HTTPS 并启用 HSTS；WebSocket 由 ws:// 改为 wss://，代理配置 Upgrade/Connection 头。\n3. 令牌设置合理有效期与刷新机制，退出登录即服务端失效；X-ENCDATA/SM4 仅作传输混淆兜底，不得替代鉴权。\n4. 验收：抓包与日志抽检 0 条明文令牌；URL 无 token 参数；sslscan 无 SSLv2/v3、TLS1.0/1.1 与弱套件。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18080/ 工作流设计器、ws://<REDACTED_PRIVATE_IP>:18011/system/websocket/、7 个 HTTP 端口</li><li>说明：工作流设计器以查询参数 ?...&amp;Authorization=Bearer &lt;token&gt; 拼接 URL；配合 warm-flow-ui/token-name 返回 [&quot;Authorization&quot;] 形成语义闭环。全站为明文 HTTP/WS，443/8443 filtered，所有 HTTP 端口无 TLS。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（令牌实际落入日志/Referer 为推断；第二轮确认 443/8443 filtered、7 端口全无 TLS）<br>→ 前端源码与 F-01 token-name 响应<br>→ 第二轮 nmap/sslscan：443/8443 filtered，18080/18081/18011/18012/18020/18033/18053 均无证书（E-03）</li></ol><p>结果：</p><p>前端源码与 F-01 token-name 响应；第二轮 nmap/sslscan：443/8443 filtered，18080/18081/18011/18012/18020/18033/18053 均无证书（E-03）</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>令牌仅经 Authorization: Bearer 请求头传递，删除 URL 查询串中的 token 参数；网关与 Nginx access 日志在入库前对 Bearer/Basic/JSESSIONID/X-ENCDATA/表单 body 全量脱敏（W-05）。</li><li>全站启用 TLS：开放 443/8443、配置有效证书、HTTP 301 跳转 HTTPS 并启用 HSTS；WebSocket 由 ws:// 改为 wss://，代理配置 Upgrade/Connection 头。</li><li>令牌设置合理有效期与刷新机制，退出登录即服务端失效；X-ENCDATA/SM4 仅作传输混淆兜底，不得替代鉴权。</li><li>验收：抓包与日志抽检 0 条明文令牌；URL 无 token 参数；sslscan 无 SSLv2/v3、TLS1.0/1.1 与弱套件。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "F-07",
+    "title": "【低危】网络安全攻防——智慧后勤系统 安全响应头缺失与中间件版本号暴露",
+    "severity_raw": "低",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18080/、/api/code、18011、18012\n2. 说明：响应未返回 CSP、X-Content-Type-Options、X-Frame-Options、HSTS、Referrer-Policy、Permissions-Policy、Cache-Control；Server: nginx/1.31.11 明文暴露。Nikto [013587] ×5 独立复核。未宣称具体 nginx CVE。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实\n→ curl -I 与 Nikto [013587] 输出\n→ OPTIONS / 与 TRACE / 均 405，自定义 Origin 无 ACAO（正向控制）",
+      "结果": "curl -I 与 Nikto [013587] 输出；OPTIONS / 与 TRACE / 均 405，自定义 Origin 无 ACAO（正向控制）",
+      "期望": "【解决方法】\n1. Nginx 全站设置 server_tokens off; 并补齐响应头：X-Frame-Options \"DENY\"、X-Content-Type-Options \"nosniff\"、Referrer-Policy \"strict-origin-when-cross-origin\"、Content-Security-Policy \"default-src 'self'; object-src 'none'; frame-ancestors 'none'\"，启用 HTTPS 后追加 HSTS。\n2. 后端隐藏 Spring Boot / Tomcat / nginx 版本指纹，统一错误页不回显中间件版本。\n3. 验收：curl -s -I http://<REDACTED_PRIVATE_IP>:18080/ 可见上述安全头且 Server 不含版本号；W-08 纳入指纹基线漂移检测。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18080/、/api/code、18011、18012</li><li>说明：响应未返回 CSP、X-Content-Type-Options、X-Frame-Options、HSTS、Referrer-Policy、Permissions-Policy、Cache-Control；Server: nginx/1.31.11 明文暴露。Nikto [013587] ×5 独立复核。未宣称具体 nginx CVE。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实<br>→ curl -I 与 Nikto [013587] 输出<br>→ OPTIONS / 与 TRACE / 均 405，自定义 Origin 无 ACAO（正向控制）</li></ol><p>结果：</p><p>curl -I 与 Nikto [013587] 输出；OPTIONS / 与 TRACE / 均 405，自定义 Origin 无 ACAO（正向控制）</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>Nginx 全站设置 server_tokens off; 并补齐响应头：X-Frame-Options &quot;DENY&quot;、X-Content-Type-Options &quot;nosniff&quot;、Referrer-Policy &quot;strict-origin-when-cross-origin&quot;、Content-Security-Policy &quot;default-src &#x27;self&#x27;; object-src &#x27;none&#x27;; frame-ancestors &#x27;none&#x27;&quot;，启用 HTTPS 后追加 HSTS。</li><li>后端隐藏 Spring Boot / Tomcat / nginx 版本指纹，统一错误页不回显中间件版本。</li><li>验收：curl -s -I http://<REDACTED_PRIVATE_IP>:18080/ 可见上述安全头且 Server 不含版本号；W-08 纳入指纹基线漂移检测。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "N-01",
+    "title": "【高危】网络安全攻防——智慧后勤系统 隐藏 Spring Boot Admin 监控控制台经 18080 可达，且泄露 sourcemap 原始源码",
+    "severity_raw": "高",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18080/api/monitor/、/api/monitor/login、/api/monitor/assets/js/*.js.map\n2. 说明：未在前端 2011 条 API 清单中的 /api/monitor/ 返回 401 + WWW-Authenticate: Basic realm=\"Realm\" + JSESSIONID；/api/monitor/login 200/1795 B 为「智慧楼宇服务监控平台」登录页，<base href=\"http://<REDACTED_PRIVATE_IP>:18016/\">（该主机超授权未测）；两份 .js.map 泄露含 sba-config.js 的 webpack 原始源码（_csrf/X-XSRF-TOKEN/rememberMeEnabled:true）；该前缀下 Basic 认证与业务网关令牌认证两套栈共存（部分子路径 200/39 B 网关 401）。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（凭据强度与认证后权限为待验证假设）\n→ ffuf 命中 api/monitor/ [401,0] + AppScan HAR 手动探索 VisitedPage /api/monitor/login\n→ login.2238b495.js.map 200/9833 B、chunk-common.6b1faf45.js.map 200/25083 B",
+      "结果": "ffuf 命中 api/monitor/ [401,0] + AppScan HAR 手动探索 VisitedPage /api/monitor/login；login.2238b495.js.map 200/9833 B、chunk-common.6b1faf45.js.map 200/25083 B",
+      "期望": "【解决方法】\n1. 在 18080 nginx 显式阻断 location ^~ /api/monitor/ { return 403; } 与 location ~* \\.js\\.map$ { return 403; }；生产构建关闭 sourcemap 生成并清理已发布文件。\n2. Spring Boot Admin 从对外网关彻底移除；如确需保留，部署到独立管理网段，启用强认证与审计日志，禁止默认 Basic 弱口令入口暴露。\n3. 验收：/api/monitor/login 与 *.js.map 请求均为 403（不得返回 200 + SPA 首页回退）；管理面登录成功触发 W-09/W-10 P1 告警。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18080/api/monitor/、/api/monitor/login、/api/monitor/assets/js/*.js.map</li><li>说明：未在前端 2011 条 API 清单中的 /api/monitor/ 返回 401 + WWW-Authenticate: Basic realm=&quot;Realm&quot; + JSESSIONID；/api/monitor/login 200/1795 B 为「智慧楼宇服务监控平台」登录页，&lt;base href=&quot;http://<REDACTED_PRIVATE_IP>:18016/&quot;&gt;（该主机超授权未测）；两份 .js.map 泄露含 sba-config.js 的 webpack 原始源码（_csrf/X-XSRF-TOKEN/rememberMeEnabled:true）；该前缀下 Basic 认证与业务网关令牌认证两套栈共存（部分子路径 200/39 B 网关 401）。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（凭据强度与认证后权限为待验证假设）<br>→ ffuf 命中 api/monitor/ [401,0] + AppScan HAR 手动探索 VisitedPage /api/monitor/login<br>→ login.2238b495.js.map 200/9833 B、chunk-common.6b1faf45.js.map 200/25083 B</li></ol><p>结果：</p><p>ffuf 命中 api/monitor/ [401,0] + AppScan HAR 手动探索 VisitedPage /api/monitor/login；login.2238b495.js.map 200/9833 B、chunk-common.6b1faf45.js.map 200/25083 B</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>在 18080 nginx 显式阻断 location ^~ /api/monitor/ { return 403; } 与 location ~* \\.js\\.map$ { return 403; }；生产构建关闭 sourcemap 生成并清理已发布文件。</li><li>Spring Boot Admin 从对外网关彻底移除；如确需保留，部署到独立管理网段，启用强认证与审计日志，禁止默认 Basic 弱口令入口暴露。</li><li>验收：/api/monitor/login 与 *.js.map 请求均为 403（不得返回 200 + SPA 首页回退）；管理面登录成功触发 W-09/W-10 P1 告警。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "N-02",
+    "title": "【中危】网络安全攻防——智慧后勤系统 Actuator v3 /health 等价探针绕过 /actuator 403：1 网关路径 + 4 直连实例",
+    "severity_raw": "中",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18080/api/health 及 18012/18020/18033/18053 /health\n2. 说明：18080 /api/health 返回 200 application/vnd.spring-boot.actuator.v3+json {\"status\":\"UP\"}（15 B），而 /actuator、/actuator/health、/api/actuator* 均为 nginx 403（154 B）；4 个直连实例 /health 同响应且 /actuator/health 404。拒绝规则仅覆盖显式 actuator 路径，未覆盖等价探针路径，形成同一类路径级白名单缺陷。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实\n→ ffuf/gobuster 命中 + curl -i 对照\n→ whatweb/curl 三新端口 health [200,15]\n→ CORS 预检 403、TRACE 405",
+      "结果": "ffuf/gobuster 命中 + curl -i 对照；whatweb/curl 三新端口 health [200,15]；CORS 预检 403、TRACE 405",
+      "期望": "【解决方法】\n1. 保留 /actuator* 显式 403 拒绝，同时阻断等价路径：nginx location = /api/health { return 403; }；管理探针改为仅本机或监控网段可达。\n2. 4 个直连实例的 /health 通过主机防火墙收敛至网关与监控源（见 E-01）；Actuator 绑定独立管理端口 management.server.port=127.0.0.1:<管理端口>，不与业务端口混用。\n3. 若监控平台依赖健康探针，改由网关本机受限路由提供并加来源白名单，W-11 对 5 处 /health 跨端口枚举告警。\n4. 验收：外部源访问 5 处 /health 均不可达，监控采集机仍可正常获取状态。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18080/api/health 及 18012/18020/18033/18053 /health</li><li>说明：18080 /api/health 返回 200 application/vnd.spring-boot.actuator.v3+json {&quot;status&quot;:&quot;UP&quot;}（15 B），而 /actuator、/actuator/health、/api/actuator* 均为 nginx 403（154 B）；4 个直连实例 /health 同响应且 /actuator/health 404。拒绝规则仅覆盖显式 actuator 路径，未覆盖等价探针路径，形成同一类路径级白名单缺陷。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实<br>→ ffuf/gobuster 命中 + curl -i 对照<br>→ whatweb/curl 三新端口 health [200,15]<br>→ CORS 预检 403、TRACE 405</li></ol><p>结果：</p><p>ffuf/gobuster 命中 + curl -i 对照；whatweb/curl 三新端口 health [200,15]；CORS 预检 403、TRACE 405</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>保留 /actuator* 显式 403 拒绝，同时阻断等价路径：nginx location = /api/health { return 403; }；管理探针改为仅本机或监控网段可达。</li><li>4 个直连实例的 /health 通过主机防火墙收敛至网关与监控源（见 E-01）；Actuator 绑定独立管理端口 management.server.port=127.0.0.1:&lt;管理端口&gt;，不与业务端口混用。</li><li>若监控平台依赖健康探针，改由网关本机受限路由提供并加来源白名单，W-11 对 5 处 /health 跨端口枚举告警。</li><li>验收：外部源访问 5 处 /health 均不可达，监控采集机仍可正常获取状态。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "N-03",
+    "title": "【中危】网络安全攻防——智慧后勤系统 生产环境部署 development/staging 专用 SGMap Mock、内网地图域名与行政区 GeoJSON",
+    "severity_raw": "中",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18080/jssdk/sgmap-mock.js、/map/青海省.json、/static/js/chunk-3dda45e4.23630292.js\n2. 说明：AppScan 自动探索捕获 /jssdk/sgmap-mock.js（200, 39191 B），首行注释「SGMap 本地 Mock —— 仅用于开发 / 测试环境」，含真实内网地图 SDK 地址 https://map-qh.sgcc.com.cn/maps、MAP_BASE=\"/map/\"、VUE_APP_ENV=development|staging 加载逻辑；/map/青海省.json 200/97940 B（adcode 630100 等）；chunk-3dda45e4.23630292.js 仍含 VUE_APP_ENV:\"staging\" 与明文凭据，闭环 F-02 成因。/map/ 目录本身 403。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（前端是否真实业务引用 mock 待核实）\n→ AppScan 两次探索报告 visited-link-group\n→ curl GET 原文\n→ gobuster/ffuf 复核",
+      "结果": "AppScan 两次探索报告 visited-link-group；curl GET 原文；gobuster/ffuf 复核",
+      "期望": "【解决方法】\n1. 清理生产环境部署的 development/staging 专用 SGMap Mock（sgmap-mock.js）、内网地图域名与行政区 GeoJSON 测试资源；前端构建按环境变量区分产物，禁止把 mock 包发布到生产。\n2. 在 nginx 显式拒绝 location ~* ^/(sgmap-mock\\.js|map/.*\\.json)$ { return 403; }，CI 增加产物白名单校验。\n3. 地图服务凭据与内网域名按 S-5/S-7 同步轮换并改后端托管；W-13/W-14 对 mock 与 GeoJSON 访问告警。\n4. 验收：生产静态目录无 sgmap-mock.js 与 /map/*.json，相关 URL 返回 403/404。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18080/jssdk/sgmap-mock.js、/map/青海省.json、/static/js/chunk-3dda45e4.23630292.js</li><li>说明：AppScan 自动探索捕获 /jssdk/sgmap-mock.js（200, 39191 B），首行注释「SGMap 本地 Mock —— 仅用于开发 / 测试环境」，含真实内网地图 SDK 地址 https://map-qh.sgcc.com.cn/maps、MAP_BASE=&quot;/map/&quot;、VUE_APP_ENV=development|staging 加载逻辑；/map/青海省.json 200/97940 B（adcode 630100 等）；chunk-3dda45e4.23630292.js 仍含 VUE_APP_ENV:&quot;staging&quot; 与明文凭据，闭环 F-02 成因。/map/ 目录本身 403。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（前端是否真实业务引用 mock 待核实）<br>→ AppScan 两次探索报告 visited-link-group<br>→ curl GET 原文<br>→ gobuster/ffuf 复核</li></ol><p>结果：</p><p>AppScan 两次探索报告 visited-link-group；curl GET 原文；gobuster/ffuf 复核</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>清理生产环境部署的 development/staging 专用 SGMap Mock（sgmap-mock.js）、内网地图域名与行政区 GeoJSON 测试资源；前端构建按环境变量区分产物，禁止把 mock 包发布到生产。</li><li>在 nginx 显式拒绝 location ~* ^/(sgmap-mock\\.js|map/.*\\.json)$ { return 403; }，CI 增加产物白名单校验。</li><li>地图服务凭据与内网域名按 S-5/S-7 同步轮换并改后端托管；W-13/W-14 对 mock 与 GeoJSON 访问告警。</li><li>验收：生产静态目录无 sgmap-mock.js 与 /map/*.json，相关 URL 返回 403/404。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "N-04",
+    "title": "【中危】网络安全攻防——智慧后勤系统 未鉴权工作流设计器入口页 /api/workflow/warm-flow-ui/index.html",
+    "severity_raw": "中",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18080/api/workflow/warm-flow-ui/index.html、/api/workflow/warm-flow-ui/token-name\n2. 说明：ffuf/gobuster 与 AppScan 均命中入口页 200/5426 B text/html（Vary: Origin），token-name 无 Authorization 返回 [\"Authorization\"]；与 F-01 的 11 条 GET/3 条 POST 及 F-06 的 URL 令牌拼接构成完整未授权设计器链路。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（写操作未测）\n→ phase3-ffuf-18080.csv、phase3-gobuster-18080.txt、AppScan VisitedPage 与 curl",
+      "结果": "phase3-ffuf-18080.csv、phase3-gobuster-18080.txt、AppScan VisitedPage 与 curl",
+      "期望": "【解决方法】\n1. 网关对未鉴权工作流设计器入口页执行默认拒绝：移除 /api/workflow/** 放行规则，location ^~ /api/workflow/warm-flow-ui/ 需有效令牌与授权角色方可访问。\n2. 后端补 Spring Security anyRequest().authenticated() 与方法级 @PreAuthorize，设计器配置读写接口按租户/机构做数据归属校验。\n3. 验收：无 Authorization 访问 /api/workflow/warm-flow-ui/index.html 返回 401/403；低权限账号访问设计器配置接口返回 403。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18080/api/workflow/warm-flow-ui/index.html、/api/workflow/warm-flow-ui/token-name</li><li>说明：ffuf/gobuster 与 AppScan 均命中入口页 200/5426 B text/html（Vary: Origin），token-name 无 Authorization 返回 [&quot;Authorization&quot;]；与 F-01 的 11 条 GET/3 条 POST 及 F-06 的 URL 令牌拼接构成完整未授权设计器链路。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（写操作未测）<br>→ phase3-ffuf-18080.csv、phase3-gobuster-18080.txt、AppScan VisitedPage 与 curl</li></ol><p>结果：</p><p>phase3-ffuf-18080.csv、phase3-gobuster-18080.txt、AppScan VisitedPage 与 curl</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>网关对未鉴权工作流设计器入口页执行默认拒绝：移除 /api/workflow/** 放行规则，location ^~ /api/workflow/warm-flow-ui/ 需有效令牌与授权角色方可访问。</li><li>后端补 Spring Security anyRequest().authenticated() 与方法级 @PreAuthorize，设计器配置读写接口按租户/机构做数据归属校验。</li><li>验收：无 Authorization 访问 /api/workflow/warm-flow-ui/index.html 返回 401/403；低权限账号访问设计器配置接口返回 403。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "N-07",
+    "title": "【低危】网络安全攻防——智慧后勤系统 18020/18033 暴露 POST-only /info、/config、/config/ 路由",
+    "severity_raw": "低",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：http://<REDACTED_PRIVATE_IP>:18020/info、/config、/config/；18033 同路径\n2. 说明：ffuf 命中 info [200,42]、config [200,42]、config/ [200,42]，curl GET 均返回 {\"msg\":\"请求方式不支持\",\"code\":500}；OPTIONS /info → 200 Allow: PUT,POST,OPTIONS；推测为配置管理控制器（POST 读取配置）。18053 无此三路径（404）。RoE 禁止写载荷，未发送 POST。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（是否可未授权读取配置为待验证假设）\n→ phase3-ffuf-18020.csv、phase3-ffuf-18033.csv、phase3-newports-http-checks.txt",
+      "结果": "说明：ffuf 命中 info [200,42]、config [200,42]、config/ [200,42]，curl GET 均返回 {\"msg\":\"请求方式不支持\",\"code\":500}；OPTIONS /info → 200 Allow: PUT,POST,OPTIONS；推测为配置管理控制器（POST 读取配置）。18053 无此三路径（404）。RoE 禁止写载荷，未发送 POST。；phase3-ffuf-18020.csv、phase3-ffuf-18033.csv、phase3-newports-http-checks.txt",
+      "期望": "【解决方法】\n1. 在 18020/18033 后端禁用或隔离 POST-only /info、/config、/config/ 路由；若属 Actuator 管理端点，绑定独立管理端口并限制仅 127.0.0.1/监控网段可达。\n2. 配合 E-01 端口收敛，禁止非网关源直连 18020/18033；nginx/网关层对该类路径返回 403。\n3. 验收：非网关源访问 18020/18033 的 /info、/config、/config/ 均不可达；授权核验 POST 请求体不含任何配置读取或回显。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：http://<REDACTED_PRIVATE_IP>:18020/info、/config、/config/；18033 同路径</li><li>说明：ffuf 命中 info [200,42]、config [200,42]、config/ [200,42]，curl GET 均返回 {&quot;msg&quot;:&quot;请求方式不支持&quot;,&quot;code&quot;:500}；OPTIONS /info → 200 Allow: PUT,POST,OPTIONS；推测为配置管理控制器（POST 读取配置）。18053 无此三路径（404）。RoE 禁止写载荷，未发送 POST。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（是否可未授权读取配置为待验证假设）<br>→ phase3-ffuf-18020.csv、phase3-ffuf-18033.csv、phase3-newports-http-checks.txt</li></ol><p>结果：</p><p>说明：ffuf 命中 info [200,42]、config [200,42]、config/ [200,42]，curl GET 均返回 {&quot;msg&quot;:&quot;请求方式不支持&quot;,&quot;code&quot;:500}；OPTIONS /info → 200 Allow: PUT,POST,OPTIONS；推测为配置管理控制器（POST 读取配置）。18053 无此三路径（404）。RoE 禁止写载荷，未发送 POST。；phase3-ffuf-18020.csv、phase3-ffuf-18033.csv、phase3-newports-http-checks.txt</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>在 18020/18033 后端禁用或隔离 POST-only /info、/config、/config/ 路由；若属 Actuator 管理端点，绑定独立管理端口并限制仅 127.0.0.1/监控网段可达。</li><li>配合 E-01 端口收敛，禁止非网关源直连 18020/18033；nginx/网关层对该类路径返回 403。</li><li>验收：非网关源访问 18020/18033 的 /info、/config、/config/ 均不可达；授权核验 POST 请求体不含任何配置读取或回显。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "E-01",
+    "title": "【高危】网络安全攻防——智慧后勤系统 全 TCP 复核发现 3 个遗漏直连端口：4 个 Spring Boot/Tomcat 微服务绕过网关暴露",
+    "severity_raw": "高",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：<REDACTED_PRIVATE_IP>:18012、18020、18033、18053（新增 18020/18033/18053）\n2. 说明：nmap -sS -p- --open -T4 --max-rate 400 --max-retries 0 检出 8 个开放端口（22、18011、18012、18020、18033、18053、18080、18081），65359 filtered、168 host-prohibited；新增三端口均 Apache Tomcat + Spring Boot 默认 404 JSON + Vary CORS 头，/health 未授权 200 UP，无 TLS。4 个实例绕过 18080 网关直接 L4 暴露，东西向无微隔离从推断升为可观测事实，并形成关键日志盲区。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（容器/K8s/IAM 无外部可观测证据）\n→ kali-nmap-tcp-all.txt、kali-nmap-newports.txt、kali-nmap-version-scripts.txt\n→ curl -i 四端口 /health 与 / 响应一致",
+      "结果": "kali-nmap-tcp-all.txt、kali-nmap-newports.txt、kali-nmap-version-scripts.txt；curl -i 四端口 /health 与 / 响应一致",
+      "期望": "【解决方法】\n1. 主机防火墙收敛 18012/18020/18033/18053：仅允许网关主机与指定监控采集机访问，其余内网源一律 drop；优先使用 nftables，变更前备份 ruleset。\n   define GATEWAY = <网关主机IP/32>; define MONITOR = <监控网段/CIDR>;\n   tcp dport {18012,18020,18033,18053} ip saddr { $GATEWAY, $MONITOR } accept;\n   tcp dport {18012,18020,18033,18053} drop;\n2. 长期方案：四个后端实例仅监听内网管理地址或独立管理网卡，配合东西向微隔离，禁止绕过网关直连。\n3. 4 个实例日志集中采集并带 dest_port 与 request_id，消除直连日志盲区（W-12）。\n4. 验收：非网关源 curl -m 3 http://<REDACTED_PRIVATE_IP>:1801x/health 超时/拒绝；网关到 4 后端业务联通正常；模拟非网关源事件在日志中可见。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：<REDACTED_PRIVATE_IP>:18012、18020、18033、18053（新增 18020/18033/18053）</li><li>说明：nmap -sS -p- --open -T4 --max-rate 400 --max-retries 0 检出 8 个开放端口（22、18011、18012、18020、18033、18053、18080、18081），65359 filtered、168 host-prohibited；新增三端口均 Apache Tomcat + Spring Boot 默认 404 JSON + Vary CORS 头，/health 未授权 200 UP，无 TLS。4 个实例绕过 18080 网关直接 L4 暴露，东西向无微隔离从推断升为可观测事实，并形成关键日志盲区。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（容器/K8s/IAM 无外部可观测证据）<br>→ kali-nmap-tcp-all.txt、kali-nmap-newports.txt、kali-nmap-version-scripts.txt<br>→ curl -i 四端口 /health 与 / 响应一致</li></ol><p>结果：</p><p>kali-nmap-tcp-all.txt、kali-nmap-newports.txt、kali-nmap-version-scripts.txt；curl -i 四端口 /health 与 / 响应一致</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>主机防火墙收敛 18012/18020/18033/18053：仅允许网关主机与指定监控采集机访问，其余内网源一律 drop；优先使用 nftables，变更前备份 ruleset。<br>define GATEWAY = &lt;网关主机IP/32&gt;; define MONITOR = &lt;监控网段/CIDR&gt;;<br>tcp dport {18012,18020,18033,18053} ip saddr { $GATEWAY, $MONITOR } accept;<br>tcp dport {18012,18020,18033,18053} drop;</li><li>长期方案：四个后端实例仅监听内网管理地址或独立管理网卡，配合东西向微隔离，禁止绕过网关直连。</li><li>4 个实例日志集中采集并带 dest_port 与 request_id，消除直连日志盲区（W-12）。</li><li>验收：非网关源 curl -m 3 http://<REDACTED_PRIVATE_IP>:1801x/health 超时/拒绝；网关到 4 后端业务联通正常；模拟非网关源事件在日志中可见。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "E-02",
+    "title": "【中危】网络安全攻防——智慧后勤系统 OpenSSH 7.4 启用 password 认证并提供 SHA-1/CBC/3DES/Blowfish/CAST 与 zlib 算法",
+    "severity_raw": "中",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：<REDACTED_PRIVATE_IP>:22\n2. 说明：ssh-auth-methods = publickey / gssapi-keyex / gssapi-with-mic / password；KEX 含 diffie-hellman-group1-sha1、group14-sha1、group-exchange-sha1；host key 含 ssh-rsa；加密含 aes*-cbc、3des-cbc、blowfish-cbc、cast128-cbc；MAC 含 hmac-sha1、umac-64；压缩含 zlib@openssh.com。已记录 RSA/ECDSA/ED25519 三组 hostkey 指纹基线。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实（不宣称具体 CVE/弱口令，未爆破；root 登录许可未验证）\n→ kali-nmap-version-scripts.txt：nmap -sT -p 22 --script ssh2-enum-algos,ssh-hostkey,ssh-auth-methods",
+      "结果": "kali-nmap-version-scripts.txt：nmap -sT -p 22 --script ssh2-enum-algos,ssh-hostkey,ssh-auth-methods",
+      "期望": "【解决方法】\n1. 升级 OpenSSH 至当前受支持版本（9.x 及以上），并先确认运维密钥登录可用再关闭密码认证：PasswordAuthentication no、PermitRootLogin no、Compression no、UsePAM 按现网保留。\n2. 限定算法白名单：KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512；Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com；MACs hmac-sha2-512,hmac-sha2-256。\n3. 通过防火墙限制 22 端口仅允许运维网段访问，并固化 3 组 hostkey 指纹基线（W-15/W-16/W-17）。\n4. 验收：sshd -T 无 SHA-1/CBC/3DES/Blowfish/CAST/zlib；非运维网段无法连接；密钥登录验证通过后再禁用密码，保留回滚窗口。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：<REDACTED_PRIVATE_IP>:22</li><li>说明：ssh-auth-methods = publickey / gssapi-keyex / gssapi-with-mic / password；KEX 含 diffie-hellman-group1-sha1、group14-sha1、group-exchange-sha1；host key 含 ssh-rsa；加密含 aes*-cbc、3des-cbc、blowfish-cbc、cast128-cbc；MAC 含 hmac-sha1、umac-64；压缩含 zlib@openssh.com。已记录 RSA/ECDSA/ED25519 三组 hostkey 指纹基线。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实（不宣称具体 CVE/弱口令，未爆破；root 登录许可未验证）<br>→ kali-nmap-version-scripts.txt：nmap -sT -p 22 --script ssh2-enum-algos,ssh-hostkey,ssh-auth-methods</li></ol><p>结果：</p><p>kali-nmap-version-scripts.txt：nmap -sT -p 22 --script ssh2-enum-algos,ssh-hostkey,ssh-auth-methods</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>升级 OpenSSH 至当前受支持版本（9.x 及以上），并先确认运维密钥登录可用再关闭密码认证：PasswordAuthentication no、PermitRootLogin no、Compression no、UsePAM 按现网保留。</li><li>限定算法白名单：KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512；Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com；MACs hmac-sha2-512,hmac-sha2-256。</li><li>通过防火墙限制 22 端口仅允许运维网段访问，并固化 3 组 hostkey 指纹基线（W-15/W-16/W-17）。</li><li>验收：sshd -T 无 SHA-1/CBC/3DES/Blowfish/CAST/zlib；非运维网段无法连接；密钥登录验证通过后再禁用密码，保留回滚窗口。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "E-03",
+    "title": "【中危】网络安全攻防——智慧后勤系统 443/8443 filtered，7 个 HTTP 端口全部无 TLS（全站明文 HTTP/WS）",
+    "severity_raw": "中",
+    "device": "智慧后勤系统",
+    "seg": {
+      "步骤": "1. 目标：<REDACTED_PRIVATE_IP>:443、8443、18011、18012、18020、18033、18053、18080、18081\n2. 说明：nmap ssl-cert：443/tcp filtered https、8443/tcp filtered https-alt；4 个既有 HTTP 端口 open 但无 ssl-cert 输出；sslscan 对 18080/18081/18011/18012 及 18020/18033/18053 均 Unable to parse certificate；18011 对 TLS ClientHello 返回 400，证实明文 HTTP/WS。\n3. 授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：\n4. 验证状态：已验证事实\n→ kali-nmap-version-scripts.txt、phase3-kali-baseline-reverify.txt、sslscan 输出",
+      "结果": "kali-nmap-version-scripts.txt、phase3-kali-baseline-reverify.txt、sslscan 输出",
+      "期望": "【解决方法】\n1. 开放 443/8443 并部署有效证书，全站 HTTP 301 跳转 HTTPS，配置现代 TLS 策略（禁用 SSLv2/v3、TLS1.0/1.1，优先 TLS1.2/1.3 与 AEAD 套件），启用 HSTS。\n2. 18011 等 ws:// 明文 WebSocket 全部改为 wss://，Nginx 代理补齐 Upgrade/Connection 与证书链；内部服务间调用亦纳入 TLS 或网络层加密。\n3. 验收：sslscan 无弱协议/弱套件；7 个 HTTP 端口均提供 TLS 或已收敛至统一入口；浏览器与客户端 wss 握手正常，无混合内容告警。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>目标：<REDACTED_PRIVATE_IP>:443、8443、18011、18012、18020、18033、18053、18080、18081</li><li>说明：nmap ssl-cert：443/tcp filtered https、8443/tcp filtered https-alt；4 个既有 HTTP 端口 open 但无 ssl-cert 输出；sslscan 对 18080/18081/18011/18012 及 18020/18033/18053 均 Unable to parse certificate；18011 对 TLS ClientHello 返回 400，证实明文 HTTP/WS。</li><li>授权只读复测（curl/Python 与 Yakit/AppScan/Kali 交叉验证）：</li><li>验证状态：已验证事实<br>→ kali-nmap-version-scripts.txt、phase3-kali-baseline-reverify.txt、sslscan 输出</li></ol><p>结果：</p><p>kali-nmap-version-scripts.txt、phase3-kali-baseline-reverify.txt、sslscan 输出</p><p>期望：</p><p>【解决方法】</p><ol start=\"1\"><li>开放 443/8443 并部署有效证书，全站 HTTP 301 跳转 HTTPS，配置现代 TLS 策略（禁用 SSLv2/v3、TLS1.0/1.1，优先 TLS1.2/1.3 与 AEAD 套件），启用 HSTS。</li><li>18011 等 ws:// 明文 WebSocket 全部改为 wss://，Nginx 代理补齐 Upgrade/Connection 与证书链；内部服务间调用亦纳入 TLS 或网络层加密。</li><li>验收：sslscan 无弱协议/弱套件；7 个 HTTP 端口均提供 TLS 或已收敛至统一入口；浏览器与客户端 wss 握手正常，无混合内容告警。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

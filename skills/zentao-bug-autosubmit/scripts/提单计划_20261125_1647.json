@@ -1,0 +1,275 @@
+[
+  {
+    "no": "MD-01",
+    "title": "【AI】【高危】网络安全攻防——国产化智慧后勤系统 登录撞库链条完整：无验证码、无锁定、无限流、账号可枚举且初始密码为123456",
+    "severity_raw": "高危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 对不存在账号 drill09_nonexist 连续 8 次错误密码登录。\n2. 使用真实低权账号 cesi1125 加错误密码登录。\n3. 匿名请求 GET /api/system/config/configKey/sys.user.initPassword。\n4. 登录请求 code/uuid 验证码传空直接提交，并使用弱模式密码 123456_aB 登录真实账号。\n→ → 不存在账号返回\"登录用户：drill09_nonexist 不存在\"，真实账号加错密码返回\"用户不存在/密码错误\"，两种文案可区分，账号枚举成立\n→ → 8 次连续失败无锁定、响应 24-48ms 恒定无递增、无验证码升级\n→ → configKey 接口无鉴权返回 200，明示初始密码=123456\n→ → 验证码传空直接登录成功，验证码防线整体缺失\n→ → 弱模式密码 123456_aB 登录成功。",
+      "结果": "→ 不存在账号返回\"登录用户：drill09_nonexist 不存在\"，真实账号加错密码返回\"用户不存在/密码错误\"，两种文案可区分，账号枚举成立；→ 8 次连续失败无锁定、响应 24-48ms 恒定无递增、无验证码升级；→ configKey 接口无鉴权返回 200，明示初始密码=123456；→ 验证码传空直接登录成功，验证码防线整体缺失；→ 弱模式密码 123456_aB 登录成功。",
+      "期望": "建议: 登录接入验证码与失败锁定策略，统一登录失败文案避免账号枚举，初始密码强制首登修改并提高复杂度，登录及敏感接口增加限流"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>对不存在账号 drill09_nonexist 连续 8 次错误密码登录。</li><li>使用真实低权账号 cesi1125 加错误密码登录。</li><li>匿名请求 GET /api/system/config/configKey/sys.user.initPassword。</li><li>登录请求 code/uuid 验证码传空直接提交，并使用弱模式密码 123456_aB 登录真实账号。<br>→ → 不存在账号返回&quot;登录用户：drill09_nonexist 不存在&quot;，真实账号加错密码返回&quot;用户不存在/密码错误&quot;，两种文案可区分，账号枚举成立<br>→ → 8 次连续失败无锁定、响应 24-48ms 恒定无递增、无验证码升级<br>→ → configKey 接口无鉴权返回 200，明示初始密码=123456<br>→ → 验证码传空直接登录成功，验证码防线整体缺失<br>→ → 弱模式密码 123456_aB 登录成功。</li></ol><p>结果：</p><p>→ 不存在账号返回&quot;登录用户：drill09_nonexist 不存在&quot;，真实账号加错密码返回&quot;用户不存在/密码错误&quot;，两种文案可区分，账号枚举成立；→ 8 次连续失败无锁定、响应 24-48ms 恒定无递增、无验证码升级；→ configKey 接口无鉴权返回 200，明示初始密码=123456；→ 验证码传空直接登录成功，验证码防线整体缺失；→ 弱模式密码 123456_aB 登录成功。</p><p>期望：</p><p>建议: 登录接入验证码与失败锁定策略，统一登录失败文案避免账号枚举，初始密码强制首登修改并提高复杂度，登录及敏感接口增加限流</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-02",
+    "title": "【AI】【中危】网络安全攻防——国产化智慧后勤系统 密码策略弱：系统初始密码为123456且弱模式密码可用",
+    "severity_raw": "中危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 匿名请求 GET /api/system/config/configKey/sys.user.initPassword。\n2. 使用低权账号 cesi1125（无 system:config:query 权限）请求同一接口。\n3. 使用真实账号 cesi1125 的弱模式密码 123456_aB 登录。\n4. 核对系统参数中的初始密码策略配置值。\n→ → 无鉴权返回 200，系统参数明示初始密码=123456\n→ → 弱模式密码 123456_aB 登录成功。",
+      "结果": "→ 无鉴权返回 200，系统参数明示初始密码=123456；→ 弱模式密码 123456_aB 登录成功。",
+      "期望": "建议: 修改系统初始密码策略禁用123456类弱密码，configKey 接口补充鉴权，对存量弱模式密码账号强制重置"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>匿名请求 GET /api/system/config/configKey/sys.user.initPassword。</li><li>使用低权账号 cesi1125（无 system:config:query 权限）请求同一接口。</li><li>使用真实账号 cesi1125 的弱模式密码 123456_aB 登录。</li><li>核对系统参数中的初始密码策略配置值。<br>→ → 无鉴权返回 200，系统参数明示初始密码=123456<br>→ → 弱模式密码 123456_aB 登录成功。</li></ol><p>结果：</p><p>→ 无鉴权返回 200，系统参数明示初始密码=123456；→ 弱模式密码 123456_aB 登录成功。</p><p>期望：</p><p>建议: 修改系统初始密码策略禁用123456类弱密码，configKey 接口补充鉴权，对存量弱模式密码账号强制重置</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-03",
+    "title": "【AI】【中危】网络安全攻防——国产化智慧后勤系统 SQL异常详情全文回传前端：内网库IP与PolarDB-X拓扑泄露",
+    "severity_raw": "中危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 触发后端 SQL 异常的接口请求，如创建用户、公告新增等写操作。\n2. 观察接口响应体中的异常信息内容。\n3. 记录异常详情中包含的内网地址与数据库拓扑信息。\n4. 与前轮已知缺陷现象进行比对确认。\n→ → 响应回传 SQL 异常详情全文：[1c9ebae5…][<REDACTED_PRIVATE_IP>:8527][eibs]ERR-CODE: [PXC-4614]…GROUP 'EIBS_SINGLE_GROUP'\n→ → 泄露内网库地址 <REDACTED_PRIVATE_IP>:8527、分组 EIBS_SINGLE_GROUP、PolarDB-X 数据节点拓扑。",
+      "结果": "→ 响应回传 SQL 异常详情全文：[1c9ebae5…][<REDACTED_PRIVATE_IP>:8527][eibs]ERR-CODE: [PXC-4614]…GROUP 'EIBS_SINGLE_GROUP'；→ 泄露内网库地址 <REDACTED_PRIVATE_IP>:8527、分组 EIBS_SINGLE_GROUP、PolarDB-X 数据节点拓扑。",
+      "期望": "建议: 统一异常处理器对外只回错误码，异常详情仅记录服务端日志，避免内网库地址与数据节点拓扑泄露"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>触发后端 SQL 异常的接口请求，如创建用户、公告新增等写操作。</li><li>观察接口响应体中的异常信息内容。</li><li>记录异常详情中包含的内网地址与数据库拓扑信息。</li><li>与前轮已知缺陷现象进行比对确认。<br>→ → 响应回传 SQL 异常详情全文：[1c9ebae5…][<REDACTED_PRIVATE_IP>:8527][eibs]ERR-CODE: [PXC-4614]…GROUP &#x27;EIBS_SINGLE_GROUP&#x27;<br>→ → 泄露内网库地址 <REDACTED_PRIVATE_IP>:8527、分组 EIBS_SINGLE_GROUP、PolarDB-X 数据节点拓扑。</li></ol><p>结果：</p><p>→ 响应回传 SQL 异常详情全文：[1c9ebae5…][<REDACTED_PRIVATE_IP>:8527][eibs]ERR-CODE: [PXC-4614]…GROUP &#x27;EIBS_SINGLE_GROUP&#x27;；→ 泄露内网库地址 <REDACTED_PRIVATE_IP>:8527、分组 EIBS_SINGLE_GROUP、PolarDB-X 数据节点拓扑。</p><p>期望：</p><p>建议: 统一异常处理器对外只回错误码，异常详情仅记录服务端日志，避免内网库地址与数据节点拓扑泄露</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-04",
+    "title": "【AI】【中危】网络安全攻防——国产化智慧后勤系统 未授权可达接口：在线用户列表匿名与低权双可达、configKey参数值无鉴权读取",
+    "severity_raw": "中危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 匿名请求 GET /api/monitor/online/list。\n2. 低权账号（common 角色，无 monitor:online 权限）请求同一接口。\n3. 低权账号请求 GET /api/system/config/configKey/sys.user.initPassword。\n4. 核对响应码与返回内容中的权限校验情况。\n→ → 匿名请求返回 code=200 查询成功（DEF-03 复现加重）\n→ → 低权 common 角色同样返回 code=200，无权限可达\n→ → configKey 参数值读取无鉴权返回 200，可读取系统配置值。",
+      "结果": "→ 匿名请求返回 code=200 查询成功（DEF-03 复现加重）；→ 低权 common 角色同样返回 code=200，无权限可达；→ configKey 参数值读取无鉴权返回 200，可读取系统配置值。",
+      "期望": "建议: monitor/online/list 与 system/config/configKey 接口补充鉴权注解并纳入统一权限体系，禁止匿名与越权访问"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>匿名请求 GET /api/monitor/online/list。</li><li>低权账号（common 角色，无 monitor:online 权限）请求同一接口。</li><li>低权账号请求 GET /api/system/config/configKey/sys.user.initPassword。</li><li>核对响应码与返回内容中的权限校验情况。<br>→ → 匿名请求返回 code=200 查询成功（DEF-03 复现加重）<br>→ → 低权 common 角色同样返回 code=200，无权限可达<br>→ → configKey 参数值读取无鉴权返回 200，可读取系统配置值。</li></ol><p>结果：</p><p>→ 匿名请求返回 code=200 查询成功（DEF-03 复现加重）；→ 低权 common 角色同样返回 code=200，无权限可达；→ configKey 参数值读取无鉴权返回 200，可读取系统配置值。</p><p>期望：</p><p>建议: monitor/online/list 与 system/config/configKey 接口补充鉴权注解并纳入统一权限体系，禁止匿名与越权访问</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-05",
+    "title": "【AI】【中危】网络安全攻防——国产化智慧后勤系统 全站无TLS：账密与token明文传输",
+    "severity_raw": "中危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 抓包观察登录及业务请求的传输协议。\n2. 探测 443 端口的 TLS 监听情况。\n3. 检查登录账密与 JWT token 的传输链路。\n4. 核对业务数据是否存在明文传输。\n→ → 443 未监听，全站 HTTP 明文\n→ → 登录账密、JWT token、业务数据全链路明文传输。",
+      "结果": "→ 443 未监听，全站 HTTP 明文；→ 登录账密、JWT token、业务数据全链路明文传输。",
+      "期望": "建议: 上线或跨网段前部署 TLS 并全站强制 HTTPS，避免账密与 token 明文传输被内网嗅探截获"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>抓包观察登录及业务请求的传输协议。</li><li>探测 443 端口的 TLS 监听情况。</li><li>检查登录账密与 JWT token 的传输链路。</li><li>核对业务数据是否存在明文传输。<br>→ → 443 未监听，全站 HTTP 明文<br>→ → 登录账密、JWT token、业务数据全链路明文传输。</li></ol><p>结果：</p><p>→ 443 未监听，全站 HTTP 明文；→ 登录账密、JWT token、业务数据全链路明文传输。</p><p>期望：</p><p>建议: 上线或跨网段前部署 TLS 并全站强制 HTTPS，避免账密与 token 明文传输被内网嗅探截获</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-06",
+    "title": "【AI】【中危】网络安全攻防——国产化智慧后勤系统 上传内容嗅探绕过：声称jpg的HTML内容被服务端存储为html",
+    "severity_raw": "中危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 使用超管账号登录获取 token。\n2. POST /api/file/upload 上传扩展名为 .jpg、实际内容为 HTML 的文件。\n3. 复测 SVG、双扩展名、../../ 穿越文件名上传。\n4. 核对文件服务返回的存储文件扩展名与访问方式。\n→ → 声称 .jpg 的 HTML 内容被服务端接受，内容嗅探后保存为 .html 文件（返回内网文件服务 <REDACTED_PRIVATE_IP>:29000 的 A018.html URL）\n→ → SVG、双扩展名、路径穿越文件名全部拒绝，扩展名白名单本身有效。",
+      "结果": "→ 声称 .jpg 的 HTML 内容被服务端接受，内容嗅探后保存为 .html 文件（返回内网文件服务 <REDACTED_PRIVATE_IP>:29000 的 A018.html URL）；→ SVG、双扩展名、路径穿越文件名全部拒绝，扩展名白名单本身有效。",
+      "期望": "建议: 上传保存时强制按白名单扩展名落盘或直接拒绝 HTML 与 SVG 内容，文件服务对存储文件增加 Content-Disposition 禁止内联渲染防止存储型 XSS"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>使用超管账号登录获取 token。</li><li>POST /api/file/upload 上传扩展名为 .jpg、实际内容为 HTML 的文件。</li><li>复测 SVG、双扩展名、../../ 穿越文件名上传。</li><li>核对文件服务返回的存储文件扩展名与访问方式。<br>→ → 声称 .jpg 的 HTML 内容被服务端接受，内容嗅探后保存为 .html 文件（返回内网文件服务 <REDACTED_PRIVATE_IP>:29000 的 A018.html URL）<br>→ → SVG、双扩展名、路径穿越文件名全部拒绝，扩展名白名单本身有效。</li></ol><p>结果：</p><p>→ 声称 .jpg 的 HTML 内容被服务端接受，内容嗅探后保存为 .html 文件（返回内网文件服务 <REDACTED_PRIVATE_IP>:29000 的 A018.html URL）；→ SVG、双扩展名、路径穿越文件名全部拒绝，扩展名白名单本身有效。</p><p>期望：</p><p>建议: 上传保存时强制按白名单扩展名落盘或直接拒绝 HTML 与 SVG 内容，文件服务对存储文件增加 Content-Disposition 禁止内联渲染防止存储型 XSS</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:29000",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-07",
+    "title": "【AI】【中危】网络安全攻防——国产化智慧后勤系统 公告新增等写接口触发SQL异常导致功能不可用",
+    "severity_raw": "中危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 使用超管账号提交公告新增。\n2. 尝试创建弱密码用户（password=123456）。\n3. 访问健康监测模块。\n4. 核对接口响应中的异常信息与数据库落库情况。\n→ → 公告新增提交失败，接口抛出 SQL 异常（PXC-4614），功能不可用\n→ → 创建用户请求被 SQL 异常阻断，无落库\n→ → 健康监测模块同样触发 SQL 异常。",
+      "结果": "→ 公告新增提交失败，接口抛出 SQL 异常（PXC-4614），功能不可用；→ 创建用户请求被 SQL 异常阻断，无落库；→ 健康监测模块同样触发 SQL 异常。",
+      "期望": "建议: 排查公告、用户、健康监测模块的建表或字段兼容问题，修复 PXC-4614 SQL 异常，恢复写功能可用性"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>使用超管账号提交公告新增。</li><li>尝试创建弱密码用户（password=123456）。</li><li>访问健康监测模块。</li><li>核对接口响应中的异常信息与数据库落库情况。<br>→ → 公告新增提交失败，接口抛出 SQL 异常（PXC-4614），功能不可用<br>→ → 创建用户请求被 SQL 异常阻断，无落库<br>→ → 健康监测模块同样触发 SQL 异常。</li></ol><p>结果：</p><p>→ 公告新增提交失败，接口抛出 SQL 异常（PXC-4614），功能不可用；→ 创建用户请求被 SQL 异常阻断，无落库；→ 健康监测模块同样触发 SQL 异常。</p><p>期望：</p><p>建议: 排查公告、用户、健康监测模块的建表或字段兼容问题，修复 PXC-4614 SQL 异常，恢复写功能可用性</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-08",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 用户列表下发11位完整手机号未脱敏",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. admin 会话请求用户列表接口。\n2. 检查响应中 phonenumber 字段的脱敏情况。\n3. 低权账号 cesi1125 请求本人 getInfo。\n4. 核对 phonenumberHash 字段的下发值。\n→ → 用户列表 phonenumber 字段下发 <REDACTED_PHONE> 等 11 位完整手机号，账号、邮箱同样明文\n→ → 低权 getInfo 下发明文手机号，phonenumberHash 字段存在但值为 null。",
+      "结果": "→ 用户列表 phonenumber 字段下发 <REDACTED_PHONE> 等 11 位完整手机号，账号、邮箱同样明文；→ 低权 getInfo 下发明文手机号，phonenumberHash 字段存在但值为 null。",
+      "期望": "建议: 列表与详情接口对手机号做掩码脱敏，启用 phonenumberHash 字段下发哈希值，避免明文手机号泄露"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>admin 会话请求用户列表接口。</li><li>检查响应中 phonenumber 字段的脱敏情况。</li><li>低权账号 cesi1125 请求本人 getInfo。</li><li>核对 phonenumberHash 字段的下发值。<br>→ → 用户列表 phonenumber 字段下发 <REDACTED_PHONE> 等 11 位完整手机号，账号、邮箱同样明文<br>→ → 低权 getInfo 下发明文手机号，phonenumberHash 字段存在但值为 null。</li></ol><p>结果：</p><p>→ 用户列表 phonenumber 字段下发 <REDACTED_PHONE> 等 11 位完整手机号，账号、邮箱同样明文；→ 低权 getInfo 下发明文手机号，phonenumberHash 字段存在但值为 null。</p><p>期望：</p><p>建议: 列表与详情接口对手机号做掩码脱敏，启用 phonenumberHash 字段下发哈希值，避免明文手机号泄露</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-09",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 列表接口pageSize无上限：一次可拖取全表",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 请求用户列表接口并携带 pageSize=10000。\n2. 核对响应中的实际返回行数。\n3. 尝试更大 pageSize 取值验证是否同样放行。\n4. 与列表接口的正常分页上限进行比对。\n→ → 请求正常返回，实际回传 10000 行全量数据，接口无上限限制。",
+      "结果": "→ 请求正常返回，实际回传 10000 行全量数据，接口无上限限制。",
+      "期望": "建议: 对列表接口 pageSize 设置服务端上限，防止一次请求拖取全表数据"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>请求用户列表接口并携带 pageSize=10000。</li><li>核对响应中的实际返回行数。</li><li>尝试更大 pageSize 取值验证是否同样放行。</li><li>与列表接口的正常分页上限进行比对。<br>→ → 请求正常返回，实际回传 10000 行全量数据，接口无上限限制。</li></ol><p>结果：</p><p>→ 请求正常返回，实际回传 10000 行全量数据，接口无上限限制。</p><p>期望：</p><p>建议: 对列表接口 pageSize 设置服务端上限，防止一次请求拖取全表数据</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-10",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 五大安全响应头全部缺失",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 请求系统首页并检查响应头。\n2. 逐项核对 CSP、HSTS、X-Frame-Options 的配置情况。\n3. 逐项核对 X-Content-Type-Options、Referrer-Policy 的配置情况。\n4. 评估缺失响应头对应的攻击面。\n→ → CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 全部缺失\n→ → 存在点击劫持与 MIME 嗅探面。",
+      "结果": "→ CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 全部缺失；→ 存在点击劫持与 MIME 嗅探面。",
+      "期望": "建议: 在网关层统一添加 CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 安全响应头"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>请求系统首页并检查响应头。</li><li>逐项核对 CSP、HSTS、X-Frame-Options 的配置情况。</li><li>逐项核对 X-Content-Type-Options、Referrer-Policy 的配置情况。</li><li>评估缺失响应头对应的攻击面。<br>→ → CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 全部缺失<br>→ → 存在点击劫持与 MIME 嗅探面。</li></ol><p>结果：</p><p>→ CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 全部缺失；→ 存在点击劫持与 MIME 嗅探面。</p><p>期望：</p><p>建议: 在网关层统一添加 CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 安全响应头</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-11",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 超管账号无MFA二次认证：仅凭账密一次登录即得全域权限",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 使用超管账号 admin 账密登录。\n2. 检查登录流程是否存在 OTP 或二次验证环节。\n3. 核对登录后获得的权限范围。\n4. 评估高权限账号缺少二次认证的风险。\n→ → 一次登录即获得全权（permissions=*:*:*），无 OTP、二次验证环节。",
+      "结果": "→ 一次登录即获得全权（permissions=*:*:*），无 OTP、二次验证环节。",
+      "期望": "建议: 对 admin 类高权限账号强制启用 OTP 或 MFA 二次认证，补齐高权限账号的登录防线"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>使用超管账号 admin 账密登录。</li><li>检查登录流程是否存在 OTP 或二次验证环节。</li><li>核对登录后获得的权限范围。</li><li>评估高权限账号缺少二次认证的风险。<br>→ → 一次登录即获得全权（permissions=*:*:*），无 OTP、二次验证环节。</li></ol><p>结果：</p><p>→ 一次登录即获得全权（permissions=*:*:*），无 OTP、二次验证环节。</p><p>期望：</p><p>建议: 对 admin 类高权限账号强制启用 OTP 或 MFA 二次认证，补齐高权限账号的登录防线</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-12",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 写接口无幂等控制：同一建单请求重放3次全部成功落库",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 使用超管账号登录获取 token。\n2. 构造一条正常的建单请求并提交成功。\n3. 将同一请求原样重放 3 次。\n4. 核对落库记录数与重复数据情况。\n→ → 3/3 全部成功落库，共产生 4 条重复记录，无幂等键、请求指纹、去重逻辑。",
+      "结果": "→ 3/3 全部成功落库，共产生 4 条重复记录，无幂等键、请求指纹、去重逻辑。",
+      "期望": "建议: 关键写接口增加幂等键或请求指纹去重控制，防止请求重放刷数据"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>使用超管账号登录获取 token。</li><li>构造一条正常的建单请求并提交成功。</li><li>将同一请求原样重放 3 次。</li><li>核对落库记录数与重复数据情况。<br>→ → 3/3 全部成功落库，共产生 4 条重复记录，无幂等键、请求指纹、去重逻辑。</li></ol><p>结果：</p><p>→ 3/3 全部成功落库，共产生 4 条重复记录，无幂等键、请求指纹、去重逻辑。</p><p>期望：</p><p>建议: 关键写接口增加幂等键或请求指纹去重控制，防止请求重放刷数据</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-13",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 会话token有效期仅120秒",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 登录成功后观察返回的 expires_in 字段。\n2. 使用 token 连续操作验证过期时间。\n3. 核对是否存在静默刷新机制。\n4. 评估 120 秒有效期对可用性与安全性的影响。\n→ → 登录响应 expires_in=120，token 有效期仅 120 秒。",
+      "结果": "→ 登录响应 expires_in=120，token 有效期仅 120 秒。",
+      "期望": "建议: 评估 token 有效期与刷新机制的设计，在安全性与可用性之间取得平衡"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>登录成功后观察返回的 expires_in 字段。</li><li>使用 token 连续操作验证过期时间。</li><li>核对是否存在静默刷新机制。</li><li>评估 120 秒有效期对可用性与安全性的影响。<br>→ → 登录响应 expires_in=120，token 有效期仅 120 秒。</li></ol><p>结果：</p><p>→ 登录响应 expires_in=120，token 有效期仅 120 秒。</p><p>期望：</p><p>建议: 评估 token 有效期与刷新机制的设计，在安全性与可用性之间取得平衡</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "<REDACTED_PRIVATE_IP>:18080",
+    "target_via": "关键字·国产化智慧后勤",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

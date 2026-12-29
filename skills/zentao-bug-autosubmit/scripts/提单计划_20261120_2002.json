@@ -1,0 +1,62 @@
+[
+  {
+    "no": "MD-01",
+    "title": "【AI】【中危】网络安全攻防——验证码接口无限流",
+    "device": "",
+    "seg": {
+      "步骤": "1. 连续 10 次拉取 /api/code\n2. → #1 200\n3. → #10 200\n4. 解决方案建议：加 IP 限流。",
+      "结果": "",
+      "期望": ""
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>连续 10 次拉取 /api/code</li><li>→ #1 200</li><li>→ #10 200</li><li>解决方案建议：加 IP 限流。</li></ol>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-02",
+    "title": "【AI】【高危】网络安全攻防——管理接口未鉴权",
+    "device": "",
+    "seg": {
+      "步骤": "1. 匿名访问 /api/admin/list\n2. → HTTP 200 {\"code\":200}\n3. 解决方案建议：加鉴权中间件。",
+      "结果": "HTTP 200 {\"code\":200}",
+      "期望": ""
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>匿名访问 /api/admin/list</li><li>→ HTTP 200 {&quot;code&quot;:200}</li><li>解决方案建议：加鉴权中间件。</li></ol><p>结果：</p><p>HTTP 200 {&quot;code&quot;:200}</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "MD-03",
+    "title": "【AI】【低危】网络安全攻防——报错信息外泄",
+    "device": "",
+    "seg": {
+      "步骤": "1. → {\"code\":500,\"msg\":\"fastjson2\"}\n2. 预期结果：只回通用错误。",
+      "结果": "{\"code\":500,\"msg\":\"fastjson2\"}",
+      "期望": ""
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>→ {&quot;code&quot;:500,&quot;msg&quot;:&quot;fastjson2&quot;}</li><li>预期结果：只回通用错误。</li></ol><p>结果：</p><p>{&quot;code&quot;:500,&quot;msg&quot;:&quot;fastjson2&quot;}</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "md",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

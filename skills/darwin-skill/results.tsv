@@ -1,0 +1,16 @@
+timestamp	commit	skill	old_score	new_score	status	dimension	note	eval_mode
+2026-11-17T16:50	baseline	qa-test-chain	-	73	baseline	-	对裸跑2胜0平0负(均slight)；检查项9/10；评委1条事实指控(缺transcript.md)经核实不成立，pair按规程剥离	e2-dev
+2026-11-17T17:05	reverted-r1	qa-test-chain	-	0胜1平1负	revert	dim2/3 冲突与降级	dev-2检查项⑤翻正但dev-1倒退(5→3，缺口丢优先级、称27列25)；两规则绑一处无法归因；体积+8%	e2-dev
+2026-11-17T17:25	kept-r2	qa-test-chain	-	2胜0平0负	keep	dim2 目录冲突规则单条	dev-2检查项4→5(按02/03/04/05/06建子目录)，dev-1持平或略胜；检查项合计9→10；体积+3%	e2-dev
+2026-11-17T17:40	holdout	qa-test-chain	-	1胜0平1负	accept	-	留出集(原始版 vs 最终版)：holdout-2 胜、holdout-1 负；检查项6/6持平；判定通过	e2-holdout
+2026-11-17T17:42	final	qa-test-chain	73	68	accept	-	结构分52.0→54.2(dim2 7→8,dim6 5→6)；总分降因dim8封顶变化(多数胜→胜负相当)+dim4评委噪声；s0vs s2三评委2胜0负	e2-dev
+2026-11-23T17:48	baseline	automation-test-chain	-	59.1	baseline	-	对裸跑2胜0平0负；检查项0/4；dim3=5 dim5=7	e2-dev
+2026-11-23T17:59	kept-r1	automation-test-chain	-	2胜0平0负	keep	dim3/5 加	新增站点侦察链(references第5节)+SKILL.md路由第3类目标+CSV10列对齐；检查项1/4→3/4；体积+8%；评委fact_claim均源于pair剥离transcript.md的设计性误报	e2-dev
+2026-11-23T18:26	holdout	automation-test-chain	-	0胜1平1负(票面)	accept	-	留出集：负票唯一事实依据(transcript.md缺失)经主agent核实为pair剥离产物的假前提，原始目录文件均在；实质holdout-1两票胜s1、holdout-2平	 e2-holdout
+2026-11-23T18:26	final	automation-test-chain	59.1	86.7	accept	-	终版E1 dims1-7,9=68.3(结构)+dim8=8(检查项3/4×23权重)；dev增益2胜0负；体积51→56行	e2-dev
+2026-12-21T18:17	baseline	daily-report-pro	-	83.9	baseline	-	对裸跑3胜0平0负；检查项9/17→17/17；E1结构分60.9/77(dim2=7,dim5=8,dim7=7)；dim8=10；2条fact_claim(transcript.md缺失)经核实为pair剥离设计产物，不成立	e2-dev
+2026-12-21T18:37	8cb2680	daily-report-pro	-	2胜0平1负	keep	dim2/5 A6改	dev-1保留用户顺序3票胜；dev-2未写派生数字3票胜；dev-3 0胜3负(输出重复/标签不稳，检查项6持平)；检查项16→17；SKILL.md 11923→11902字节；8/9票slight	e2-dev
+2026-12-21T18:41	856b0cb	daily-report-pro	-	1胜0平2负	revert	dim2/5 A5改	dev-3新标签复用1票胜2平；dev-1 0胜1负2平(旧版多一份纯正文文件)；dev-2 0胜3负(新版写派生数字43.8%/140ms，检查项5→4)；检查项17→16；体积+2%；git revert生成反向提交	e2-dev
+2026-12-21T18:44	5ade99a	daily-report-pro	-	2胜0平1负	keep	dim7/9 黑名单压缩+补坑	dev-3 3票胜(保留还差一版、正文单份)；dev-1 1票胜2平；dev-2 0胜1负2平(下一阶段推断)；检查项17=17；体积11902→11892字节；5/5票slight	e2-dev
+2026-12-21T18:48	5ade99a	daily-report-pro	-	0胜1平2负	holdout-fail	-	留出集(原始版vs最终版)未通过：holdout-2最终版编造今日任务(检查项6→5)、holdout-3过度断言「完成评审」；检查项合计16→15；按规程建议回滚至原始版	e2-holdout
+2026-12-21T18:49	995edd5	daily-report-pro	-	83.9	rollback	-	留出集未通过(0胜1平2负，检查项16→15)，按用户决定回滚至v0安装；最终版=原始版v0(E1 60.9/77+dim8 23=83.9)；终版候选s3 E1 64.7/77但未通过留出集	e2-holdout

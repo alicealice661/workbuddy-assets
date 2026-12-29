@@ -1,0 +1,63 @@
+{
+  "name": "接口安全扫描矩阵（示例）",
+  "note": "checks 可选：unauth / idor / vertical / injection / path_traversal / sensitive。带 _hint 的字段必须人工补真实值。",
+  "targets": [
+    {
+      "id": "SEC-001",
+      "module": "订单",
+      "title": "订单详情",
+      "method": "GET",
+      "path": "/api/order/{id}",
+      "auth": "userA",
+      "checks": ["unauth", "idor", "sensitive"],
+      "_hint_id_param": "id",
+      "resource": {
+        "owner": "userA",
+        "other": "userB",
+        "discover": {
+          "method": "GET",
+          "path": "/api/order/page",
+          "id_path": "data.list[0].id"
+        },
+        "owner_markers": ["data.userId"]
+      },
+      "sensitive_ignore": ["orderNo"]
+    },
+    {
+      "id": "SEC-002",
+      "module": "系统管理",
+      "title": "用户列表",
+      "method": "GET",
+      "path": "/api/system/user/list",
+      "auth": "admin",
+      "checks": ["unauth", "vertical", "sensitive"],
+      "vertical": { "as": "userA" },
+      "params": { "pageNum": 1, "pageSize": 10 }
+    },
+    {
+      "id": "SEC-003",
+      "module": "商品",
+      "title": "商品搜索",
+      "method": "GET",
+      "path": "/api/product/search",
+      "auth": "userA",
+      "checks": ["injection", "sensitive"],
+      "injection": {
+        "location": "query",
+        "params": ["keyword"],
+        "groups": ["sql", "ssti", "xss"]
+      },
+      "params": { "keyword": "苹果" }
+    },
+    {
+      "id": "SEC-004",
+      "module": "文件",
+      "title": "附件下载",
+      "method": "GET",
+      "path": "/api/file/download",
+      "auth": "userA",
+      "checks": ["path_traversal"],
+      "injection": { "location": "query", "params": ["fileName"] }
+    }
+  ]
+}

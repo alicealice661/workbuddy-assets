@@ -1,0 +1,128 @@
+[
+  {
+    "no": "DAY4-01",
+    "title": "【AI】【高危】网络安全攻防——国产化智慧后勤系统 登录撞库链条完整：无验证码、无锁定、无限流、账号可枚举且初始密码为123456",
+    "severity_raw": "高危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 对不存在账号 drill09_nonexist 连续 8 次错误密码登录\n2. 使用真实低权账号 cesi1125 + 错误密码登录\n3. 匿名请求 GET /api/system/config/configKey/sys.user.initPassword\n4. 登录请求 code/uuid 验证码参数传空直接提交\n5. 使用真实账号弱模式密码 123456_aB 登录\n→ 不存在账号返回\"登录用户：drill09_nonexist 不存在\"，真实账号+错密码返回\"用户不存在/密码错误\"，两种文案可区分，账号枚举成立\n→ 8 次连续失败无锁定、响应 24-48ms 恒定无递增、无验证码升级\n→ configKey 接口无鉴权返回 200，明示初始密码=123456\n→ 验证码传空直接登录成功，验证码防线整体缺失\n→ 弱模式密码 123456_aB 登录成功",
+      "结果": "不存在账号返回\"登录用户：drill09_nonexist 不存在\"，真实账号+错密码返回\"用户不存在/密码错误\"，两种文案可区分，账号枚举成立；8 次连续失败无锁定、响应 24-48ms 恒定无递增、无验证码升级；configKey 接口无鉴权返回 200，明示初始密码=123456；验证码传空直接登录成功，验证码防线整体缺失；弱模式密码 123456_aB 登录成功",
+      "期望": "登录接入验证码与失败锁定策略；统一登录失败文案避免账号枚举；初始密码强制首登修改并提高复杂度；登录及敏感接口增加限流。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>对不存在账号 drill09_nonexist 连续 8 次错误密码登录</li><li>使用真实低权账号 cesi1125 + 错误密码登录</li><li>匿名请求 GET /api/system/config/configKey/sys.user.initPassword</li><li>登录请求 code/uuid 验证码参数传空直接提交</li><li>使用真实账号弱模式密码 123456_aB 登录<br>→ 不存在账号返回&quot;登录用户：drill09_nonexist 不存在&quot;，真实账号+错密码返回&quot;用户不存在/密码错误&quot;，两种文案可区分，账号枚举成立<br>→ 8 次连续失败无锁定、响应 24-48ms 恒定无递增、无验证码升级<br>→ configKey 接口无鉴权返回 200，明示初始密码=123456<br>→ 验证码传空直接登录成功，验证码防线整体缺失<br>→ 弱模式密码 123456_aB 登录成功</li></ol><p>结果：</p><p>不存在账号返回&quot;登录用户：drill09_nonexist 不存在&quot;，真实账号+错密码返回&quot;用户不存在/密码错误&quot;，两种文案可区分，账号枚举成立；8 次连续失败无锁定、响应 24-48ms 恒定无递增、无验证码升级；configKey 接口无鉴权返回 200，明示初始密码=123456；验证码传空直接登录成功，验证码防线整体缺失；弱模式密码 123456_aB 登录成功</p><p>期望：</p><p>登录接入验证码与失败锁定策略；统一登录失败文案避免账号枚举；初始密码强制首登修改并提高复杂度；登录及敏感接口增加限流。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "DAY4-02",
+    "title": "【AI】【中危】网络安全攻防——国产化智慧后勤系统 文件上传内容嗅探绕过：声称 .jpg 的 HTML 内容被服务端存储为 .html",
+    "severity_raw": "中危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 使用超管账号登录获取 token\n2. POST /api/file/upload 上传扩展名为 .jpg、实际内容为 HTML 的文件\n3. 复测 SVG、双扩展名、../../ 穿越文件名上传\n→ 声称 .jpg 的 HTML 内容被服务端接受，内容嗅探后保存为 .html 文件（返回内网文件服务 <REDACTED_PRIVATE_IP>:29000 的 A018.html URL）\n→ SVG/双扩展名/路径穿越文件名全部拒绝，扩展名白名单本身有效",
+      "结果": "声称 .jpg 的 HTML 内容被服务端接受，内容嗅探后保存为 .html 文件（返回内网文件服务 <REDACTED_PRIVATE_IP>:29000 的 A018.html URL）；SVG/双扩展名/路径穿越文件名全部拒绝，扩展名白名单本身有效",
+      "期望": "上传保存时强制按白名单扩展名落盘或直接拒绝 HTML/SVG 内容；文件服务对存储文件增加 Content-Disposition 禁止内联渲染，防止存储型 XSS。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>使用超管账号登录获取 token</li><li>POST /api/file/upload 上传扩展名为 .jpg、实际内容为 HTML 的文件</li><li>复测 SVG、双扩展名、../../ 穿越文件名上传<br>→ 声称 .jpg 的 HTML 内容被服务端接受，内容嗅探后保存为 .html 文件（返回内网文件服务 <REDACTED_PRIVATE_IP>:29000 的 A018.html URL）<br>→ SVG/双扩展名/路径穿越文件名全部拒绝，扩展名白名单本身有效</li></ol><p>结果：</p><p>声称 .jpg 的 HTML 内容被服务端接受，内容嗅探后保存为 .html 文件（返回内网文件服务 <REDACTED_PRIVATE_IP>:29000 的 A018.html URL）；SVG/双扩展名/路径穿越文件名全部拒绝，扩展名白名单本身有效</p><p>期望：</p><p>上传保存时强制按白名单扩展名落盘或直接拒绝 HTML/SVG 内容；文件服务对存储文件增加 Content-Disposition 禁止内联渲染，防止存储型 XSS。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "DAY4-03",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 写接口无幂等控制：同一建单请求重放 3 次全部成功落库",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 使用超管账号登录获取 token\n2. 将同一建单请求原样重放 3 次\n→ 3/3 全部成功落库（共产生 4 条重复记录），无幂等键/请求指纹/去重逻辑，写接口可无限重放刷数据",
+      "结果": "3/3 全部成功落库（共产生 4 条重复记录），无幂等键/请求指纹/去重逻辑，写接口可无限重放刷数据",
+      "期望": "关键写接口增加幂等键或请求指纹去重控制。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>使用超管账号登录获取 token</li><li>将同一建单请求原样重放 3 次<br>→ 3/3 全部成功落库（共产生 4 条重复记录），无幂等键/请求指纹/去重逻辑，写接口可无限重放刷数据</li></ol><p>结果：</p><p>3/3 全部成功落库（共产生 4 条重复记录），无幂等键/请求指纹/去重逻辑，写接口可无限重放刷数据</p><p>期望：</p><p>关键写接口增加幂等键或请求指纹去重控制。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "DAY4-04",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 用户列表接口下发 11 位完整手机号未脱敏",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. admin 会话请求用户列表接口\n2. 低权账号 cesi1125 请求本人 getInfo\n→ 用户列表 phonenumber 字段下发 <REDACTED_PHONE> 等 11 位完整手机号，账号/邮箱同样明文\n→ 低权 getInfo 同样下发明文手机号，phonenumberHash 字段存在但值为 null（脱敏设计有位但未实现）",
+      "结果": "用户列表 phonenumber 字段下发 <REDACTED_PHONE> 等 11 位完整手机号，账号/邮箱同样明文；低权 getInfo 同样下发明文手机号，phonenumberHash 字段存在但值为 null（脱敏设计有位但未实现）",
+      "期望": "列表/详情接口对手机号做掩码脱敏，启用 phonenumberHash 字段下发哈希值。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>admin 会话请求用户列表接口</li><li>低权账号 cesi1125 请求本人 getInfo<br>→ 用户列表 phonenumber 字段下发 <REDACTED_PHONE> 等 11 位完整手机号，账号/邮箱同样明文<br>→ 低权 getInfo 同样下发明文手机号，phonenumberHash 字段存在但值为 null（脱敏设计有位但未实现）</li></ol><p>结果：</p><p>用户列表 phonenumber 字段下发 <REDACTED_PHONE> 等 11 位完整手机号，账号/邮箱同样明文；低权 getInfo 同样下发明文手机号，phonenumberHash 字段存在但值为 null（脱敏设计有位但未实现）</p><p>期望：</p><p>列表/详情接口对手机号做掩码脱敏，启用 phonenumberHash 字段下发哈希值。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "DAY4-05",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 五大安全响应头全部缺失：CSP/HSTS/X-Frame-Options/X-Content-Type-Options/Referrer-Policy",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 请求系统首页并检查响应头\n→ CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 全部缺失，存在点击劫持与 MIME 嗅探面",
+      "结果": "CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 全部缺失，存在点击劫持与 MIME 嗅探面",
+      "期望": "在网关层统一添加安全响应头。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>请求系统首页并检查响应头<br>→ CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 全部缺失，存在点击劫持与 MIME 嗅探面</li></ol><p>结果：</p><p>CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 全部缺失，存在点击劫持与 MIME 嗅探面</p><p>期望：</p><p>在网关层统一添加安全响应头。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  },
+  {
+    "no": "DAY4-06",
+    "title": "【AI】【低危】网络安全攻防——国产化智慧后勤系统 超管账号无 MFA 二次认证：仅凭账密一次登录即得全域权限",
+    "severity_raw": "低危",
+    "device": "国产化智慧后勤系统",
+    "seg": {
+      "步骤": "1. 使用超管账号 admin 账密登录\n→ 一次登录即获得全权（permissions=*:*:*），无 OTP/二次验证环节",
+      "结果": "一次登录即获得全权（permissions=*:*:*），无 OTP/二次验证环节",
+      "期望": "对 admin 类高权限账号强制启用 OTP/MFA 二次认证。"
+    },
+    "steps_html": "<p>步骤：</p><ol start=\"1\"><li>使用超管账号 admin 账密登录<br>→ 一次登录即获得全权（permissions=*:*:*），无 OTP/二次验证环节</li></ol><p>结果：</p><p>一次登录即获得全权（permissions=*:*:*），无 OTP/二次验证环节</p><p>期望：</p><p>对 admin 类高权限账号强制启用 OTP/MFA 二次认证。</p>",
+    "attachments": [],
+    "auto": true,
+    "source": "json",
+    "target": "",
+    "target_via": "config 默认",
+    "target_warn": "",
+    "product_id": 4,
+    "project_id": 210,
+    "target_note": ""
+  }
+]

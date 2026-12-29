@@ -1,0 +1,26 @@
+{
+  "name": "devops-gitlab-skills",
+  "version": "1.1.0",
+  "display_name": "GitLab 研发协同技能",
+  "display_name_en": "GitLab DevOps Skill",
+  "description": "用命令行直接操作 GitLab：查项目、建 issue、开/合并 MR、查看与触发 CI/CD 流水线。兼容 GitLab.com 与私有化部署 9.0+，自带开箱即用的 Python CLI。",
+  "description_zh": "用命令行直接操作 GitLab：查项目、建 issue、开/合并 MR、查看与触发 CI/CD 流水线。兼容 GitLab.com 与私有化部署 9.0+，自带开箱即用的 Python CLI。",
+  "description_en": "Operate GitLab from the command line: inspect projects, create issues, open and merge merge requests, and list or trigger CI/CD pipelines. Works with GitLab.com and self-managed GitLab 9.0+, and ships a self-contained Python CLI.",
+  "author": {
+    "name": "weiguang",
+    "email": "77890866@qq.com"
+  },
+  "repository": "https://github.com/weiguang1017/gitlab-devops-skill",
+  "homepage": "https://www.restartx.top",
+  "license": "MIT",
+  "keywords": [
+    "GitLab",
+    "CI/CD",
+    "DevOps",
+    "pipeline",
+    "merge request",
+    "流水线",
+    "合并请求",
+    "制品"
+  ]
+}

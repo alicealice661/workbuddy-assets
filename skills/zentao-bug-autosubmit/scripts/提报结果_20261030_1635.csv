@@ -1,0 +1,4 @@
+﻿编号,bugID,状态,链接,附件,错误
+C-01,6703,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6703.html,01_home.png,
+C-02,6704,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6704.html,07_order.png;08_offline_order.png,
+C-04,6705,成功,http://<REDACTED_PRIVATE_IP>:8099/bug-view-6705.html,12_qrcode.png;13_qr_after.png,
