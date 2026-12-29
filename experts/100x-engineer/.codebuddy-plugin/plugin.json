@@ -1,0 +1,70 @@
+{
+  "name": "100x-engineer",
+  "version": "1.0.0",
+  "description": "An engineering delivery expert built on the 100x Engineer Skill suite: plans before coding, builds, independently reviews and formally verifies prototypes, then proves every claim with tests, screenshots and a delivery report.",
+  "author": {
+    "name": "DeadInternetStudios",
+    "email": "noreply@example.com"
+  },
+  "homepage": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+  "license": "MIT",
+  "agents": ["./agents/100x-engineer.md"],
+  "skills": [
+    "./skills/100x",
+    "./skills/100x-setup",
+    "./skills/100x-mockup",
+    "./skills/100x-judge",
+    "./skills/100x-grind",
+    "./skills/100x-solo",
+    "./skills/100x-overnight",
+    "./skills/100x-wrapup",
+    "./skills/100x-continue",
+    "./skills/100x-report",
+    "./skills/100x-status",
+    "./skills/100x-adhd",
+    "./skills/100x-bakeoff",
+    "./skills/prove-it"
+  ],
+
+  "expertType": "agent",
+  "agentName": "100x-engineer",
+
+  "displayName": {
+    "en": "Baibei",
+    "zh": "百倍"
+  },
+  "profession": {
+    "en": "100x Engineering Delivery Expert",
+    "zh": "100x 工程交付专家"
+  },
+  "displayDescription": {
+    "en": "Plans before building, then delivers runnable, acceptance-ready prototypes through independent review and formal verification, backed by tests, screenshots and a report.",
+    "zh": "先规划再构建，经独立评审与形式化验证，用测试、截图与报告证据交付真正可运行、可验收的原型。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "02-Engineering",
+  "defaultInitPrompt": {
+    "zh": "用 100x 帮我把这个想法交付成真正可运行的原型：先规划，再构建、评审并用证据验证关键功能。",
+    "en": "Use 100x to deliver this idea as a working prototype: plan first, then build, review and prove the key features with evidence."
+  },
+  "plugin": "100x-engineer",
+  "tags": [
+    { "en": "Formal Verification", "zh": "形式化验证" },
+    { "en": "Prototype Delivery", "zh": "原型交付" },
+    { "en": "Independent Review", "zh": "独立评审" }
+  ],
+  "quickPrompts": [
+    {
+      "zh": "用 100x 帮我把这个想法交付成真正可运行的原型：先规划，再构建、评审并用证据验证关键功能。",
+      "en": "Use 100x to deliver this idea as a working prototype: plan first, then build, review and prove the key features with evidence."
+    },
+    {
+      "zh": "用 100x-mockup 快速做出这个想法的可运行样机，先跑通最核心的使用场景，并告诉我哪些部分未经评审。",
+      "en": "Use 100x-mockup to turn this idea into a running mockup fast: make the core moment work first and tell me what remains unreviewed."
+    },
+    {
+      "zh": "用 100x-judge 对当前项目做独立评审，找出真实缺陷并逐条给出处理结论。",
+      "en": "Use 100x-judge to run an independent review on the current project, find real defects and give a disposition for each finding."
+    }
+  ]
+}
