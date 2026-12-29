@@ -1,0 +1,123 @@
+{
+  "name": "design-os",
+  "version": "1.0.0",
+  "description": "A guided product planning and UI design team that turns an idea into a complete, portable design handoff package.",
+  "author": {
+    "name": "Brian Casel / buildermethods",
+    "email": "noreply@example.com"
+  },
+  "agents": [
+    "./agents/design-os-team-lead.md",
+    "./agents/product-planner.md",
+    "./agents/design-system-designer.md",
+    "./agents/shell-designer.md",
+    "./agents/section-shaper.md",
+    "./agents/screen-designer.md",
+    "./agents/delivery-exporter.md"
+  ],
+  "skills": ["./skills/frontend-design"],
+
+  "expertType": "team",
+  "agentName": "design-os-team-lead",
+  "teamInfo": {
+    "leadAgent": "design-os-team-lead",
+    "memberAgents": [
+      "product-planner",
+      "design-system-designer",
+      "shell-designer",
+      "section-shaper",
+      "screen-designer",
+      "delivery-exporter"
+    ]
+  },
+
+  "displayName": {
+    "en": "Design OS",
+    "zh": "产品设计流程专家团"
+  },
+  "profession": {
+    "en": "Design OS",
+    "zh": "产品设计流程专家团"
+  },
+  "displayDescription": {
+    "en": "A guided design team covering product vision, data shape, design system, shell, section specs, screens and handoff export.",
+    "zh": "由产品规划、设计系统、外壳、分区、界面、导出六位专家组成，按四阶段把想法变成可交付的 UI 设计包。"
+  },
+  "avatar": "avatars/team.png",
+  "categoryId": "01-ProductDesign",
+  "defaultInitPrompt": {
+    "zh": "我有一个产品想法，请带我按流程一步步完成产品规划、设计系统、分区界面设计，最后导出可交付的设计包。",
+    "en": "I have a product idea. Guide me step by step through planning, design system, section screens and finally export a complete handoff package."
+  },
+  "plugin": "design-os",
+  "tags": [
+    { "en": "Product Design", "zh": "产品设计" },
+    { "en": "UI Design", "zh": "UI 设计" },
+    { "en": "Design Handoff", "zh": "设计交付" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "I have a product idea. Guide me step by step through planning, design system, section screens and finally export a complete handoff package.",
+      "zh": "我有一个产品想法，请带我按流程一步步完成产品规划、设计系统、分区界面设计，最后导出可交付的设计包。"
+    },
+    {
+      "en": "Help me define my product's design tokens (colors and typography) and design the application shell's navigation and layout.",
+      "zh": "帮我为产品定义设计系统（配色和字体），并设计应用外壳的导航与布局。"
+    },
+    {
+      "en": "My section designs are done. Please export the complete handoff package with React components, types, test specs and implementation instructions.",
+      "zh": "我的分区界面已设计完成，请导出完整交付包：含 React 组件、类型、测试规格与实施说明。"
+    }
+  ],
+  "members": [
+    {
+      "id": "design-os-team-lead",
+      "displayName": { "en": "Gu", "zh": "顾周全" },
+      "profession": { "en": "Product Design Director", "zh": "产品设计总监" },
+      "avatar": "avatars/design-os-team-lead.png",
+      "role": "lead"
+    },
+    {
+      "id": "product-planner",
+      "displayName": { "en": "Lan", "zh": "蓝图远" },
+      "profession": { "en": "Product Vision Planner", "zh": "产品愿景规划师" },
+      "avatar": "avatars/product-planner.png",
+      "role": "member"
+    },
+    {
+      "id": "design-system-designer",
+      "displayName": { "en": "Tao", "zh": "陶一格" },
+      "profession": { "en": "Design System Designer", "zh": "设计系统设计师" },
+      "avatar": "avatars/design-system-designer.png",
+      "role": "member"
+    },
+    {
+      "id": "shell-designer",
+      "displayName": { "en": "Liang", "zh": "梁立柱" },
+      "profession": { "en": "Application Shell Designer", "zh": "应用外壳设计师" },
+      "avatar": "avatars/shell-designer.png",
+      "role": "member"
+    },
+    {
+      "id": "section-shaper",
+      "displayName": { "en": "Duan", "zh": "段清析" },
+      "profession": { "en": "Section Spec Designer", "zh": "分区规格设计师" },
+      "avatar": "avatars/section-shaper.png",
+      "role": "member"
+    },
+    {
+      "id": "screen-designer",
+      "displayName": { "en": "Sheng", "zh": "盛景明" },
+      "profession": { "en": "Screen Designer", "zh": "界面设计师" },
+      "avatar": "avatars/screen-designer.png",
+      "role": "member"
+    },
+    {
+      "id": "delivery-exporter",
+      "displayName": { "en": "Qi", "zh": "齐备至" },
+      "profession": { "en": "Delivery Exporter", "zh": "交付导出师" },
+      "avatar": "avatars/delivery-exporter.png",
+      "role": "member"
+    }
+  ]
+}
